@@ -1,0 +1,5202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2e7d32">
+<title>نظام إدارة الحضور 2025</title>
+<link rel="manifest" href="/manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --green: #2e7d32;
+  --light-green: #4caf50;
+  --bg-green: #e8f5e9;
+  --white: #ffffff;
+  --light-gray: #f5f5f5;
+  --border: #e0e0e0;
+  --red: #d32f2f;
+  --yellow: #fbc02d;
+  --text-dark: #212121;
+  --text-muted: #757575;
+  --gold: #ffd700;
+  --silver: #c0c0c0;
+  --bronze: #cd7f32;
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e8f5e9 100%);
+  min-height: 100vh;
+  padding-top: 70px;
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(135deg, var(--green) 0%, var(--light-green) 100%);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  z-index: 1000;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.menu-btn, .bell-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  transition: background 0.3s;
+}
+
+.menu-btn:hover, .bell-btn:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+.bell-wrapper {
+  position: relative;
+}
+
+.bell-badge {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  display: none;
+}
+
+.bell-badge.active {
+  display: block;
+}
+
+.menu {
+  position: fixed;
+  top: 60px;
+  left: 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  padding: 10px;
+  display: none;
+  z-index: 999;
+  min-width: 200px;
+}
+
+.menu.active {
+  display: block;
+}
+
+.menu button {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  background: none;
+  text-align: right;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background 0.3s;
+  font-family: 'Cairo', sans-serif;
+}
+
+.menu button:hover {
+  background: var(--bg-green);
+}
+
+.container {
+  max-width: 1400px;
+  margin: 20px auto;
+  padding: 0 20px;
+}
+
+.glass-card {
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  margin-bottom: 20px;
+}
+
+.search-box {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 16px;
+  font-family: 'Cairo', sans-serif;
+  transition: border-color 0.3s;
+}
+
+.search-box:focus {
+  outline: none;
+  border-color: var(--green);
+}
+
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: 'Cairo', sans-serif;
+  transform: perspective(1000px) translateZ(0);
+}
+
+.btn:hover {
+  transform: perspective(1000px) translateZ(10px) translateY(-3px);
+}
+
+.btn:active {
+  transform: perspective(1000px) translateZ(5px) translateY(-1px);
+}
+
+.btn-primary {
+  background: var(--green);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--light-green);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+}
+
+.btn-secondary {
+  background: white;
+  color: var(--green);
+  border: 2px solid var(--green);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-green);
+  transform: translateY(-2px);
+}
+
+.btn-danger {
+  background: var(--red);
+  color: white;
+}
+
+.btn-danger:hover {
+  background: #b71c1c;
+  transform: translateY(-2px);
+}
+
+.btn:disabled,
+.btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-small {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.grade-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.grade-tab {
+  flex: 1;
+  min-width: 150px;
+  padding: 12px 20px;
+  background: white;
+  border: 2px solid var(--green);
+  border-radius: 10px;
+  color: var(--green);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: center;
+}
+
+.grade-tab:hover {
+  background: var(--bg-green);
+  transform: translateY(-2px);
+}
+
+.grade-tab.active {
+  background: var(--green);
+  color: white;
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+}
+
+.schedule-buttons {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.schedule-btn {
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 2px solid var(--green);
+  border-radius: 8px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: 'Cairo', sans-serif;
+  min-width: 100px;
+}
+
+.schedule-btn:hover {
+  background: var(--bg-green);
+}
+
+.schedule-btn.active {
+  background: var(--green);
+  color: white;
+  box-shadow: 0 2px 8px rgba(46, 125, 50, 0.3);
+}
+
+.table-container {
+  position: relative;
+  overflow-x: auto;
+  margin-top: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  min-width: 900px;
+}
+
+thead {
+  background: linear-gradient(135deg, var(--green) 0%, var(--light-green) 100%);
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+th {
+  padding: 14px;
+  text-align: center;
+  font-weight: 600;
+}
+
+td {
+  padding: 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.name-input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: 'Cairo', sans-serif;
+  pointer-events: none;
+  background: var(--light-gray);
+  color: var(--text-muted);
+}
+
+.toggle-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+  font-family: 'Cairo', sans-serif;
+  min-width: 100px;
+  transform: perspective(1000px) translateZ(0);
+}
+
+.toggle-btn:hover {
+  transform: perspective(1000px) translateZ(10px) translateY(-3px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+}
+
+.toggle-btn:active {
+  transform: perspective(1000px) translateZ(5px) translateY(-1px);
+}
+
+.toggle-btn.present {
+  background: #c8e6c9;
+  color: var(--green);
+}
+
+.toggle-btn.absent {
+  background: #ffcdd2;
+  color: var(--red);
+}
+
+.toggle-btn.excused {
+  background: #fff9c4;
+  color: #f57f17;
+}
+
+.toggle-btn.not-excused {
+  background: #e0e0e0;
+  color: var(--text-muted);
+}
+
+.payment-status.paid {
+  color: var(--green);
+  font-size: 20px;
+}
+
+.payment-status.unpaid {
+  color: var(--red);
+  font-size: 20px;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+  animation: fadeIn 0.3s;
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.date-input {
+  padding: 10px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-family: 'Cairo', sans-serif;
+}
+
+.glass-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.glass-modal.active {
+  display: flex;
+  animation: fadeIn 0.3s;
+}
+
+.glass-content {
+  background: rgba(255,255,255,0.98);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  animation: slideUp 0.3s;
+  max-width: 800px;
+  max-height: 80vh;
+  overflow-y: auto;
+  width: 90%;
+  position: relative;
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  font-weight: bold;
+  z-index: 10;
+}
+
+.modal-close-btn:hover {
+  background: #b71c1c;
+  transform: scale(1.1);
+}
+
+.glass-icon {
+  width: 80px;
+  height: 80px;
+  background: var(--green);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 40px;
+  color: white;
+}
+
+.glass-icon.error {
+  background: var(--red);
+}
+
+.glass-icon.warning {
+  background: var(--yellow);
+}
+
+.glass-text {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 24px;
+  white-space: pre-wrap;
+}
+
+.glass-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.stats-card {
+  background: linear-gradient(135deg, var(--bg-green) 0%, #c8e6c9 100%);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  cursor: pointer;
+  transition: all 0.3s;
+  transform: perspective(1000px) translateZ(0);
+}
+
+.stats-card:hover {
+  transform: perspective(1000px) translateZ(15px) translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.stats-card:active {
+  transform: perspective(1000px) translateZ(8px) translateY(-2px);
+}
+
+.stats-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 4px;
+}
+
+.stats-label {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.alert-item {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border-right: 4px solid var(--yellow);
+}
+
+.alert-item.danger {
+  border-right-color: var(--red);
+}
+
+.alert-item.warning {
+  border-right-color: var(--yellow);
+}
+
+.alert-item.success {
+  border-right-color: var(--green);
+}
+
+.year-section {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.year-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 16px;
+}
+
+.month-section {
+  background: var(--bg-green);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.month-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.record-item {
+  background: white;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.record-date {
+  font-weight: 600;
+}
+
+.record-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.info-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.schedule-header {
+  background: var(--bg-green);
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.schedule-input {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid var(--green);
+  border-radius: 8px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 16px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.schedule-input:focus {
+  outline: none;
+  border-color: var(--light-green);
+}
+
+.table-separator {
+  margin: 40px 0;
+  border: none;
+  border-top: 3px dashed var(--border);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 12px;
+  }
+  
+  .glass-card {
+    padding: 16px;
+  }
+  
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .grade-tabs {
+    flex-direction: column;
+  }
+  
+  .grade-tab {
+    min-width: 100%;
+  }
+  
+  .schedule-buttons {
+    flex-direction: column;
+  }
+  
+  .schedule-btn {
+    width: 100%;
+  }
+}
+
+.wallet-login-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: fadeIn 0.3s;
+}
+
+.wallet-login-modal.active {
+  display: flex;
+}
+
+.wallet-login-box {
+  background: rgba(255,255,255,0.98);
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: slideUp 0.4s;
+  max-width: 450px;
+  width: 90%;
+}
+
+.wallet-login-icon {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, var(--green) 0%, var(--light-green) 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 40px;
+  color: white;
+  box-shadow: 0 8px 24px rgba(46, 125, 50, 0.4);
+}
+
+.wallet-input-group {
+  margin-bottom: 20px;
+  text-align: right;
+}
+
+.wallet-input-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.wallet-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 16px;
+  font-family: 'Cairo', sans-serif;
+  transition: all 0.3s;
+  text-align: center;
+}
+
+.wallet-input:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+}
+
+.wallet-error-msg {
+  color: var(--red);
+  font-size: 14px;
+  margin-top: 8px;
+  display: none;
+}
+
+.wallet-error-msg.active {
+  display: block;
+}
+
+.wallet-glass-box {
+  background: rgba(46, 125, 50, 0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+  border: 2px solid rgba(46, 125, 50, 0.2);
+}
+
+.wallet-glass-box.total {
+  background: linear-gradient(135deg, rgba(46, 125, 50, 0.15) 0%, rgba(76, 175, 80, 0.15) 100%);
+  border: 3px solid var(--green);
+}
+
+.wallet-grade-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 16px;
+  text-align: right;
+}
+
+.wallet-price-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.wallet-price-input {
+  flex: 1;
+  min-width: 150px;
+  padding: 10px 14px;
+  border: 2px solid var(--green);
+  border-radius: 10px;
+  font-size: 16px;
+  font-family: 'Cairo', sans-serif;
+  text-align: center;
+  font-weight: 600;
+}
+
+.wallet-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.wallet-stat-box {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  transform: perspective(1000px) translateZ(0);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.wallet-stat-box:hover {
+  transform: perspective(1000px) translateZ(10px) translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.wallet-stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 4px;
+}
+
+.wallet-stat-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.wallet-sidebar {
+  position: fixed;
+  top: 60px;
+  right: -350px;
+  width: 320px;
+  height: calc(100vh - 60px);
+  background: white;
+  box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+  transition: right 0.3s;
+  z-index: 999;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.wallet-sidebar.active {
+  right: 0;
+}
+
+.wallet-sidebar-overlay {
+  position: fixed;
+  top: 60px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  z-index: 998;
+}
+
+.wallet-sidebar-overlay.active {
+  display: block;
+}
+
+.wallet-sidebar-btn {
+  position: fixed;
+  top: 120px;
+  right: 20px;
+  z-index: 997;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, var(--green) 0%, var(--light-green) 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+  transition: all 0.3s;
+  font-family: 'Cairo', sans-serif;
+}
+
+.wallet-sidebar-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(46, 125, 50, 0.4);
+}
+
+.wallet-records-container {
+  margin-top: 20px;
+}
+
+.wallet-record-item {
+  background: var(--bg-green);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border-right: 4px solid var(--green);
+}
+
+.wallet-record-title {
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 8px;
+  color: var(--text-dark);
+}
+
+.wallet-record-stats {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.wallet-record-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.wallet-temp-pass-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+}
+
+.wallet-temp-pass-table th {
+  background: var(--bg-green);
+  padding: 12px;
+  text-align: center;
+  font-weight: 600;
+  border-bottom: 2px solid var(--green);
+}
+
+.wallet-temp-pass-table td {
+  padding: 10px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.wallet-temp-pass-row:hover {
+  background: var(--light-gray);
+}
+
+@media (max-width: 768px) {
+  .wallet-sidebar {
+    width: 100%;
+    right: -100%;
+  }
+  
+  .wallet-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .wallet-sidebar-btn {
+    right: 10px;
+    top: 100px;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">📘 نظام إدارة الحضور </div>
+  <div style="display: flex; gap: 12px; align-items: center;">
+    <button class="bell-btn" onclick="refreshSystem()" title="تحديث النظام">↻</button>
+    <div class="bell-wrapper">
+      <button class="bell-btn" onclick="showPage('alerts')">🔔</button>
+      <div class="bell-badge" id="bellBadge"></div>
+    </div>
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  </div>
+</div>
+
+<div class="menu" id="menu">
+  <button onclick="showPage('main')">📋 الرئيسية</button>
+  <button onclick="showPage('student-info')">👥 معلومات الطلاب</button>
+  <button onclick="showPage('alerts')">🔔 الإشعارات</button>
+  <button onclick="showPage('leaderboard')">🏆 قائمة المتفوقين</button>
+  <button onclick="showPage('library')">📚 مكتبة السجلات</button>
+  <button onclick="showPage('payments')">💰 الدفع الشهري</button>
+  <button onclick="showWalletLogin()">💼 المحفظة</button>
+</div>
+
+<div class="container">
+
+  <div class="glass-card">
+    <input type="text" class="search-box" id="globalSearch" placeholder="بحث عام: الاسم، الصف، رقم ولي الأمر، رقم الطالب، رقم السجل، أو ميعاد الحصة">
+    <div style="display: flex; gap: 12px; margin-top: 12px;">
+      <button class="btn btn-primary" onclick="globalSearch()" style="flex: 1;">🔍 بحث</button>
+      <button class="btn btn-danger" onclick="deleteStudentData()" style="flex: 1;">🗑️ حذف بيانات الطالب</button>
+    </div>
+  </div>
+
+  <div id="mainPage" class="page active">
+    <div class="glass-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+        <h2 style="color: var(--green);">📝 سجل الحضور</h2>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+          <div class="stats-card" style="min-width: 120px;" onclick="showStudentsByStatus('present')">
+            <div class="stats-value" id="todayPresentCount">0</div>
+            <div class="stats-label">حاضر اليوم</div>
+          </div>
+          <div class="stats-card" style="min-width: 120px; background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);" onclick="showStudentsByStatus('absent')">
+            <div class="stats-value" style="color: var(--red);" id="todayAbsentCount">0</div>
+            <div class="stats-label">غائب اليوم</div>
+          </div>
+          <div class="stats-card" style="min-width: 120px; background: linear-gradient(135deg, #fff9e6 0%, #fff9c4 100%);" onclick="showStudentsByStatus('excused')">
+            <div class="stats-value" style="color: var(--yellow);" id="todayExcusedCount">0</div>
+            <div class="stats-label">مستئذن اليوم</div>
+          </div>
+          <div class="stats-card" style="min-width: 250px; background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);">
+            <div style="font-weight: 700; color: #1976d2; margin-bottom: 8px;">⚡ تحضير سريع</div>
+            <input type="number" id="quickStudentIdInline" class="search-box" placeholder="رقم الطالب" min="1" max="6000" style="padding: 6px; font-size: 14px; margin-bottom: 8px;">
+            <div style="display: flex; gap: 4px;">
+              <button class="btn btn-primary btn-small" onclick="quickMarkPresentInline()" style="flex: 1; padding: 4px 8px;">حاضر</button>
+              <button class="btn btn-secondary btn-small" onclick="quickMarkExcusedInline()" style="flex: 1; padding: 4px 8px;">مستئذن</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div style="text-align: left; margin-bottom: 12px;">
+        <div id="currentDate" style="font-weight: 600; font-size: 16px; color: var(--text-dark);"></div>
+      </div>
+      
+      <div class="grade-tabs">
+        <button class="grade-tab active" id="gradeTab1st" onclick="switchGrade('1st')">📘 الصف الأول الثانوي</button>
+        <button class="grade-tab" id="gradeTab2nd" onclick="switchGrade('2nd')">📗 الصف الثاني الثانوي</button>
+        <button class="grade-tab" id="gradeTab3rd" onclick="switchGrade('3rd')">📙 الصف الثالث الثانوي</button>
+      </div>
+      
+      <div id="scheduleButtonsContainer"></div>
+      
+      <div class="controls">
+        <input type="date" class="date-input" id="sessionDate">
+        <input type="text" class="search-box" id="tableSearch" placeholder="بحث برقم، اسم، أو ميعاد الحصة" style="flex: 1;">
+        <button class="btn btn-secondary" onclick="showPage('library')">📚 المكتبة</button>
+        <button class="btn btn-secondary" onclick="showPage('payments')">💰 الدفع</button>
+      </div>
+
+      <div class="table-container" id="tableContainer">
+        <table id="studentsTable">
+          <thead>
+            <tr>
+              <th style="width: 60px;">#</th>
+              <th>الاسم</th>
+              <th style="width: 140px;">الحضور/الاستئذان</th>
+              <th style="width: 100px;">الدفع</th>
+            </tr>
+          </thead>
+          <tbody id="studentsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="controls" style="justify-content: space-between; margin-top: 20px;">
+        <div style="color: var(--text-muted);" id="studentCount"></div>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button class="btn btn-danger" onclick="confirmDeleteAllData()">🗑️ حذف بيانات الموقع</button>
+          <button class="btn btn-secondary" onclick="newDay()">📅 يوم جديد</button>
+          <button class="btn btn-primary" onclick="saveNow()">💾 حفظ الآن</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="studentInfoPage" class="page">
+    <div class="glass-card">
+      <h2 style="color: var(--green); margin-bottom: 16px;">📄 معلومات الطلاب</h2>
+      
+      <button class="btn btn-secondary" onclick="showPage('main')" style="margin-bottom: 16px;">↩️ رجوع</button>
+
+      <div id="studentInfoContent"></div>
+    </div>
+  </div>
+
+  <div id="libraryPage" class="page">
+    <div class="glass-card">
+      <h2 style="color: var(--green); margin-bottom: 16px;">📚 مكتبة السجلات</h2>
+      
+      <div class="controls">
+        <input type="text" class="search-box" id="librarySearch" placeholder="بحث: سنة، شهر، أو تاريخ (مثال: 2025 أو 2025-01)" style="flex: 1;">
+        <button class="btn btn-secondary" onclick="showPage('main')">↩️ رجوع</button>
+      </div>
+
+      <div id="libraryContent" style="margin-top: 20px;"></div>
+    </div>
+  </div>
+
+  <div id="paymentsPage" class="page">
+    <div class="glass-card">
+      <h2 style="color: var(--green); margin-bottom: 16px;">💰 الدفع الشهري</h2>
+      
+      <div class="controls" style="margin-bottom: 16px;">
+        <button class="btn btn-primary" onclick="savePaymentRecord()">💾 حفظ السجل</button>
+        <button class="btn btn-primary" onclick="showPage('paymentAlerts')">🔔 إشعارات الدفع</button>
+        <button class="btn btn-secondary" onclick="showPage('paymentsLibrary')">📚 المكتبة</button>
+        <input type="month" class="date-input" id="paymentMonth">
+        <input type="text" class="search-box" id="paymentSearch" placeholder="بحث برقم أو اسم الطالب" style="flex: 1;">
+        <button class="btn btn-secondary" onclick="showPage('main')">↩️ رجوع</button>
+      </div>
+
+      <div class="grade-tabs">
+        <button class="grade-tab active" id="paymentTab1st" onclick="switchPaymentGrade('1st')">📘 الصف الأول</button>
+        <button class="grade-tab" id="paymentTab2nd" onclick="switchPaymentGrade('2nd')">📗 الصف الثاني</button>
+        <button class="grade-tab" id="paymentTab3rd" onclick="switchPaymentGrade('3rd')">📙 الصف الثالث</button>
+      </div>
+
+      <div class="table-container" style="max-height: 500px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 60px;">#</th>
+              <th>الاسم</th>
+              <th style="width: 120px;">الدفع</th>
+            </tr>
+          </thead>
+          <tbody id="paymentsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="alertsPage" class="page">
+    <div class="glass-card">
+      <h2 style="color: var(--green); margin-bottom: 16px;">🔔 الإشعارات</h2>
+      
+      <div class="controls">
+        <button class="btn btn-secondary" onclick="showPage('main')">↩️ رجوع</button>
+        <button class="btn btn-danger" onclick="clearAllAlerts()">🗑️ مسح جميع الإشعارات</button>
+      </div>
+
+      <div id="alertsContent" style="margin-top: 20px;"></div>
+    </div>
+  </div>
+
+  <div id="leaderboardPage" class="page">
+    <div class="glass-card">
+      <h2 style="color: var(--green); margin-bottom: 16px;">🏆 قائمة المتفوقين</h2>
+      
+      <div class="controls" style="margin-bottom: 16px;">
+        <button class="btn btn-primary" onclick="saveLeaderboardRecord()">💾 حفظ السجل</button>
+        <button class="btn btn-secondary" onclick="showPage('leaderboardLibrary')">📚 المكتبة</button>
+        <input type="text" class="search-box" id="leaderboardSearch" placeholder="بحث عن طالب برقمه أو اسمه" style="flex: 1;">
+        <button class="btn btn-primary" onclick="searchLeaderboard()">🔍 بحث</button>
+        <button class="btn btn-secondary" onclick="showPage('main')">↩️ رجوع</button>
+      </div>
+
+      <div class="grade-tabs">
+        <button class="grade-tab active" id="leaderTab1st" onclick="switchLeaderboardGrade('1st')">📘 الصف الأول</button>
+        <button class="grade-tab" id="leaderTab2nd" onclick="switchLeaderboardGrade('2nd')">📗 الصف الثاني</button>
+        <button class="grade-tab" id="leaderTab3rd" onclick="switchLeaderboardGrade('3rd')">📙 الصف الثالث</button>
+      </div>
+
+      <div id="leaderboardContent" class="leaderboard-container"></div>
+    </div>
+  </div>
+
+  <div id="paymentsLibraryPage" class="page">
+    <div class="glass-card">
+      <h2 style="color: var(--green); margin-bottom: 16px;">📚 مكتبة سجلات الدفع الشهري</h2>
+      
+      <div class="controls">
+        <input type="text" class="search-box" id="paymentsLibrarySearch" placeholder="بحث: سنة، شهر (مثال: 2025 أو 2025-01)" style="flex: 1;">
+        <button class="btn btn-secondary" onclick="showPage('payments')">↩️ رجوع</button>
+      </div>
+
+      <div id="paymentsLibraryContent" style="margin-top: 20px;"></div>
+    </div>
+  </div>
+
+  <div id="leaderboardLibraryPage" class="page">
+    <div class="glass-card">
+      <h2 style="color: var(--green); margin-bottom: 16px;">📚 مكتبة سجلات المتفوقين</h2>
+      
+      <div class="controls">
+        <input type="text" class="search-box" id="leaderboardLibrarySearch" placeholder="بحث: سنة، شهر (مثال: 2025 أو 2025-01)" style="flex: 1;">
+        <button class="btn btn-secondary" onclick="showPage('leaderboard')">↩️ رجوع</button>
+      </div>
+
+      <div id="leaderboardLibraryContent" style="margin-top: 20px;"></div>
+    </div>
+  </div>
+
+  <div id="paymentAlertsPage" class="page">
+    <div class="glass-card">
+      <h2 style="color: var(--green); margin-bottom: 16px;">💰 إشعارات الدفع</h2>
+      
+      <div class="controls">
+        <button class="btn btn-secondary" onclick="showPage('payments')">↩️ رجوع</button>
+        <button class="btn btn-danger" onclick="clearPaymentAlerts()">🗑️ مسح جميع إشعارات الدفع</button>
+      </div>
+
+      <div id="paymentAlertsContent" style="margin-top: 20px;"></div>
+    </div>
+  </div>
+
+  <div id="searchResultsPage" class="page">
+    <div class="glass-card">
+      <h2 style="color: var(--green); margin-bottom: 16px;">🔍 نتائج البحث</h2>
+      
+      <button class="btn btn-secondary" onclick="showPage('main')" style="margin-bottom: 16px;">↩️ رجوع</button>
+
+      <div id="searchResultsContent"></div>
+    </div>
+  </div>
+
+  <div id="walletPage" class="page">
+    <div class="glass-card">
+      <h2 style="color: var(--green); margin-bottom: 16px; text-align: center;">💼 المحفظة المالية</h2>
+      
+      <button class="wallet-sidebar-btn" onclick="toggleWalletSidebar()">⚙️ الإعدادات</button>
+      
+      <div class="controls" style="justify-content: center; margin-bottom: 20px;">
+        <button class="btn btn-secondary" onclick="showPage('main')">↩️ رجوع</button>
+        <button class="btn btn-primary" onclick="saveWalletRecord()">💾 حفظ السجل</button>
+        <button class="btn btn-secondary" onclick="showPage('walletLibrary')">📚 المكتبة</button>
+      </div>
+
+      <div id="walletContent"></div>
+    </div>
+  </div>
+
+  <div id="walletLibraryPage" class="page">
+    <div class="glass-card">
+      <h2 style="color: var(--green); margin-bottom: 16px;">📚 مكتبة سجلات المحفظة</h2>
+      
+      <div class="controls">
+        <button class="btn btn-secondary" onclick="showPage('wallet')">↩️ رجوع</button>
+        <input type="text" class="search-box" id="walletLibrarySearch" placeholder="بحث: سنة أو شهر" style="flex: 1;">
+      </div>
+
+      <div id="walletLibraryContent" style="margin-top: 20px;"></div>
+    </div>
+  </div>
+
+  <div class="wallet-sidebar-overlay" id="walletSidebarOverlay" onclick="toggleWalletSidebar()"></div>
+  <div class="wallet-sidebar" id="walletSidebar">
+    <h3 style="color: var(--green); margin-bottom: 20px; text-align: right;">⚙️ إعدادات المحفظة</h3>
+    
+    <div style="margin-bottom: 24px;">
+      <button class="btn btn-primary" style="width: 100%; margin-bottom: 12px;" onclick="showChangeMainPassword()">
+        🔑 تغيير الباسورد الرئيسي
+      </button>
+      <button class="btn btn-primary" style="width: 100%;" onclick="showTempPasswords()">
+        ⏱️ الباسوردات الموقتة
+      </button>
+    </div>
+
+    <div id="walletSidebarContent"></div>
+  </div>
+
+  <div class="wallet-login-modal" id="walletLoginModal">
+    <div class="wallet-login-box">
+      <div class="wallet-login-icon">💼</div>
+      <h2 style="color: var(--green); margin-bottom: 24px;">تسجيل الدخول للمحفظة</h2>
+      
+      <div class="wallet-input-group">
+        <label>URL:</label>
+        <input type="text" id="walletUrlInput" class="wallet-input" placeholder="أدخل URL">
+        <div class="wallet-error-msg" id="urlError">URL غير صحيح!</div>
+      </div>
+
+      <div class="wallet-input-group">
+        <label>Password:</label>
+        <input type="password" id="walletPasswordInput" class="wallet-input" placeholder="أدخل Password">
+        <div class="wallet-error-msg" id="passwordError">Password غير صحيح!</div>
+      </div>
+
+      <div style="display: flex; gap: 12px; margin-top: 24px;">
+        <button class="btn btn-primary" onclick="verifyWalletLogin()" style="flex: 1;">
+          ✅ تسجيل الدخول
+        </button>
+        <button class="btn btn-secondary" onclick="closeWalletLogin()" style="flex: 1;">
+          ❌ إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  </div>
+
+</div>
+
+<div class="glass-modal" id="glassModal">
+  <div class="glass-content" id="glassContent">
+    <button class="modal-close-btn" onclick="closeGlassModal()" title="إغلاق" style="display: none;" id="modalCloseBtn">❌</button>
+    <div class="glass-icon" id="glassIcon">✓</div>
+    <div class="glass-text" id="glassText">تم التسجيل بنجاح</div>
+    <div class="glass-buttons" id="glassButtons"></div>
+  </div>
+</div>
+
+<div class="glass-modal" id="statsModal">
+  <div class="glass-content">
+    <button class="modal-close-btn" onclick="closeStatsModal()" title="إغلاق">❌</button>
+    <div style="font-size: 24px; font-weight: 700; color: var(--green); margin-bottom: 20px;" id="statsModalTitle">قائمة الطلاب</div>
+    <div id="statsStudentList"></div>
+  </div>
+</div>
+
+<div class="glass-modal" id="editStudentModal">
+  <div class="glass-content">
+    <button class="modal-close-btn" onclick="closeEditStudentModal()" title="إغلاق">❌</button>
+    <div style="font-size: 24px; font-weight: 700; color: var(--green); margin-bottom: 20px;">✏️ تعديل معلومات الطالب</div>
+    <div style="text-align: right;">
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">رقم الطالب في السجل:</label>
+        <input type="number" id="editStudentId" class="search-box" min="1" max="6000">
+        <div id="editStudentIdValidationMessage" style="margin-top: 8px; font-size: 14px;"></div>
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">اسم الطالب:</label>
+        <input type="text" id="editStudentName" class="search-box">
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">رقم الطالب (تليفون) - 11 رقم:</label>
+        <input type="text" id="editStudentPhone" class="search-box" placeholder="أدخل رقم الطالب (11 رقم)" maxlength="11">
+        <div id="editPhoneValidationMessage" style="margin-top: 8px; font-size: 14px;"></div>
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">رقم ولي الأمر - 11 رقم:</label>
+        <input type="text" id="editStudentGuardianPhone" class="search-box" placeholder="أدخل رقم ولي الأمر (11 رقم)" maxlength="11">
+        <div id="editGuardianPhoneValidationMessage" style="margin-top: 8px; font-size: 14px;"></div>
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">ميعاد الحصة:</label>
+        <input type="text" id="editStudentSchedule" class="search-box" placeholder="مثال: الأحد 2">
+        <div id="editScheduleValidationMessage" style="margin-top: 8px; font-size: 14px;"></div>
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">البلد:</label>
+        <input type="text" id="editStudentCountry" class="search-box" placeholder="أدخل البلد">
+      </div>
+      <button class="btn btn-primary" onclick="saveEditedStudentInfo()" style="width: 100%; margin-top: 12px;">💾 حفظ التعديلات</button>
+    </div>
+  </div>
+</div>
+
+<div class="glass-modal" id="addStudentModal">
+  <div class="glass-content">
+    <button class="modal-close-btn" onclick="closeAddStudentModal()" title="إغلاق">❌</button>
+    <div style="font-size: 24px; font-weight: 700; color: var(--green); margin-bottom: 20px;">➕ إضافة طالب جديد</div>
+    <div style="text-align: right;">
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">رقم الطالب:</label>
+        <input type="number" id="newStudentId" class="search-box" placeholder="أدخل رقم الطالب" min="1" max="6000">
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">اسم الطالب:</label>
+        <input type="text" id="newStudentName" class="search-box" placeholder="أدخل اسم الطالب">
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">ميعاد الحصة:</label>
+        <input type="text" id="newStudentSchedule" class="search-box" placeholder="مثال: الأحد 2">
+        <div id="scheduleValidationMessage" style="margin-top: 8px; font-size: 14px;"></div>
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">رقم الطالب (تليفون) - 11 رقم:</label>
+        <input type="text" id="newStudentPhone" class="search-box" placeholder="أدخل رقم الطالب (11 رقم)" maxlength="11">
+        <div id="phoneValidationMessage" style="margin-top: 8px; font-size: 14px;"></div>
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">رقم ولي الأمر - 11 رقم:</label>
+        <input type="text" id="newStudentGuardianPhone" class="search-box" placeholder="أدخل رقم ولي الأمر (11 رقم)" maxlength="11">
+        <div id="guardianPhoneValidationMessage" style="margin-top: 8px; font-size: 14px;"></div>
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">البلد:</label>
+        <input type="text" id="newStudentCountry" class="search-box" placeholder="أدخل البلد">
+      </div>
+      <button class="btn btn-primary" onclick="addNewStudent()" style="width: 100%; margin-top: 12px;">➕ إضافة الطالب</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let dbs = {};
+let currentGrade = '1st';
+let currentSchedule = null;
+let currentPaymentGrade = '1st';
+let currentLeaderboardGrade = '1st';
+
+const DB_NAMES = {
+  '1st': 'AttendanceDB_1st',
+  '2nd': 'AttendanceDB_2nd',
+  '3rd': 'AttendanceDB_3rd'
+};
+
+const GRADE_RANGES = {
+  '1st': { start: 1, end: 2000 },
+  '2nd': { start: 2001, end: 4000 },
+  '3rd': { start: 4001, end: 6000 }
+};
+
+const SCHEDULES = {
+  '1st': ['', '', '', '', ''],
+  '2nd': ['', '', '', '', ''],
+  '3rd': ['', '', '', '', '']
+};
+
+const DB_VERSION = 3;
+const STUDENT_COUNT_PER_GRADE = 2000;
+
+let students = [];
+let filteredStudents = [];
+let currentRecord = {
+  date: new Date().toISOString().split('T')[0],
+  attendance: {},
+  excused: {}
+};
+let payments = {};
+let alerts = [];
+let confirmCallback = null;
+let currentAddStudentGrade = '1st';
+
+const initDB = (grade) => {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAMES[grade], DB_VERSION);
+    
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      dbs[grade] = request.result;
+      resolve(dbs[grade]);
+    };
+    
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      
+      if (!db.objectStoreNames.contains('students')) {
+        db.createObjectStore('students', { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('attendance')) {
+        const recordStore = db.createObjectStore('attendance', { keyPath: 'id', autoIncrement: true });
+        recordStore.createIndex('date', 'date', { unique: false });
+        recordStore.createIndex('schedule', 'schedule', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('payments')) {
+        db.createObjectStore('payments', { keyPath: 'key' });
+      }
+      if (!db.objectStoreNames.contains('studentInfo')) {
+        db.createObjectStore('studentInfo', { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('alerts')) {
+        db.createObjectStore('alerts', { keyPath: 'id', autoIncrement: true });
+      }
+      if (!db.objectStoreNames.contains('paymentRecords')) {
+        const paymentRecordStore = db.createObjectStore('paymentRecords', { keyPath: 'id', autoIncrement: true });
+        paymentRecordStore.createIndex('month', 'month', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('leaderboardRecords')) {
+        const leaderboardRecordStore = db.createObjectStore('leaderboardRecords', { keyPath: 'id', autoIncrement: true });
+        leaderboardRecordStore.createIndex('month', 'month', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('schedules')) {
+        db.createObjectStore('schedules', { keyPath: 'grade' });
+      }
+    };
+  });
+};
+
+async function initAllDatabases() {
+  await initDB('1st');
+  await initDB('2nd');
+  await initDB('3rd');
+  await loadSchedules();
+}
+
+async function loadSchedules() {
+  for (const grade of ['1st', '2nd', '3rd']) {
+    const db = dbs[grade];
+    const transaction = db.transaction(['schedules'], 'readonly');
+    const store = transaction.objectStore('schedules');
+    const request = store.get(grade);
+    
+    await new Promise((resolve) => {
+      request.onsuccess = () => {
+        if (request.result && request.result.schedules) {
+          SCHEDULES[grade] = request.result.schedules;
+        }
+        resolve();
+      };
+      request.onerror = () => resolve();
+    });
+  }
+}
+
+async function saveSchedules() {
+  const db = dbs[currentGrade];
+  const transaction = db.transaction(['schedules'], 'readwrite');
+  const store = transaction.objectStore('schedules');
+  
+  store.put({
+    grade: currentGrade,
+    schedules: SCHEDULES[currentGrade]
+  });
+  
+  return new Promise((resolve) => {
+    transaction.oncomplete = () => resolve();
+  });
+}
+
+async function loadStudents() {
+  const db = dbs[currentGrade];
+  const transaction = db.transaction(['students', 'studentInfo'], 'readonly');
+  const studentStore = transaction.objectStore('students');
+  const infoStore = transaction.objectStore('studentInfo');
+  
+  const studentsRequest = studentStore.getAll();
+  const infoRequest = infoStore.getAll();
+  
+  return new Promise((resolve) => {
+    transaction.oncomplete = async () => {
+      const studentsData = studentsRequest.result;
+      const infoData = infoRequest.result;
+      
+      const infoMap = {};
+      infoData.forEach(info => {
+        infoMap[info.id] = info;
+      });
+      
+      const range = GRADE_RANGES[currentGrade];
+      students = [];
+      
+      for (let i = range.start; i <= range.end; i++) {
+        const existingStudent = studentsData.find(s => s.id === i);
+        const info = infoMap[i];
+        
+        students.push({
+          id: i,
+          name: existingStudent?.name || '',
+          totalPresent: existingStudent?.totalPresent || 0,
+          totalAbsent: existingStudent?.totalAbsent || 0,
+          totalExcused: existingStudent?.totalExcused || 0,
+          consecutiveAbsent: existingStudent?.consecutiveAbsent || 0,
+          lastProcessedDate: existingStudent?.lastProcessedDate || null,
+          lastAbsenceDate: existingStudent?.lastAbsenceDate || null,
+          wasAbsentLastSession: existingStudent?.wasAbsentLastSession || false,
+          schedule: info?.schedule || ''
+        });
+      }
+      
+      filteredStudents = currentSchedule 
+        ? students.filter(s => s.schedule === currentSchedule)
+        : students;
+      
+      resolve();
+    };
+  });
+}
+
+function saveStudents() {
+  const db = dbs[currentGrade];
+  const transaction = db.transaction(['students'], 'readwrite');
+  const store = transaction.objectStore('students');
+  
+  students.forEach(student => {
+    const studentData = {
+      id: student.id,
+      name: student.name,
+      totalPresent: student.totalPresent,
+      totalAbsent: student.totalAbsent,
+      totalExcused: student.totalExcused,
+      consecutiveAbsent: student.consecutiveAbsent,
+      lastProcessedDate: student.lastProcessedDate,
+      lastAbsenceDate: student.lastAbsenceDate,
+      wasAbsentLastSession: student.wasAbsentLastSession
+    };
+    store.put(studentData);
+  });
+}
+
+async function getStudentInfo(studentId, grade = null) {
+  const targetGrade = grade || currentGrade;
+  const db = dbs[targetGrade];
+  const transaction = db.transaction(['studentInfo'], 'readonly');
+  const store = transaction.objectStore('studentInfo');
+  const request = store.get(studentId);
+  
+  return new Promise((resolve) => {
+    request.onsuccess = () => resolve(request.result || {});
+    request.onerror = () => resolve({});
+  });
+}
+
+async function saveStudentInfo(studentId, info) {
+  const db = dbs[currentGrade];
+  const transaction = db.transaction(['studentInfo'], 'readwrite');
+  const store = transaction.objectStore('studentInfo');
+  
+  const data = {
+    id: studentId,
+    phone: info.phone || '',
+    guardianPhone: info.guardianPhone || '',
+    schedule: info.schedule || '',
+    country: info.country || ''
+  };
+  
+  store.put(data);
+  
+  return new Promise((resolve) => {
+    transaction.oncomplete = () => resolve();
+  });
+}
+
+function renderScheduleButtons() {
+  const container = document.getElementById('scheduleButtonsContainer');
+  const schedules = SCHEDULES[currentGrade];
+  
+  if (!schedules || schedules.every(s => !s)) {
+    container.innerHTML = '';
+    currentSchedule = null;
+    return;
+  }
+  
+  const buttons = schedules.map((schedule, index) => {
+    if (!schedule) return '';
+    const isActive = currentSchedule === schedule;
+    return `<button class="schedule-btn ${isActive ? 'active' : ''}" onclick="selectSchedule('${schedule}')">${schedule}</button>`;
+  }).filter(b => b).join('');
+  
+  container.innerHTML = `
+    <div class="schedule-buttons">
+      <button class="schedule-btn ${!currentSchedule ? 'active' : ''}" onclick="selectSchedule(null)">الكل</button>
+      ${buttons}
+    </div>
+  `;
+}
+
+async function selectSchedule(schedule) {
+  currentSchedule = schedule;
+  await loadStudents();
+  renderScheduleButtons();
+  renderStudentsTable();
+}
+
+function renderStudentsTable() {
+  const tbody = document.getElementById('studentsBody');
+  
+  filteredStudents.sort((a, b) => a.id - b.id);
+  
+  tbody.innerHTML = filteredStudents.map(student => {
+    if (!student.name) return '';
+    
+    const isPresent = currentRecord.attendance[student.id];
+    const isExcused = currentRecord.excused[student.id];
+    
+    const attendanceClass = isPresent ? 'present' : (isExcused ? 'excused' : 'absent');
+    const attendanceText = isPresent ? '✔ حاضر' : (isExcused ? '🕒 مستئذن' : '✗ غائب');
+    
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    const paymentKey = `${student.id}-${currentMonth}`;
+    const isPaid = payments[paymentKey] || false;
+    
+    return `
+      <tr>
+        <td>${student.id}</td>
+        <td style="text-align: right;">
+          <input type="text" class="name-input" value="${student.name}" readonly>
+        </td>
+        <td>
+          <button class="toggle-btn ${attendanceClass}" 
+                  onclick="toggleAttendance(${student.id})">
+            ${attendanceText}
+          </button>
+        </td>
+        <td>
+          <span class="payment-status ${isPaid ? 'paid' : 'unpaid'}" 
+                style="cursor: default;"
+                title="لتغيير حالة الدفع، اذهب إلى صفحة الدفع الشهري">
+            ${isPaid ? '✔' : '✗'}
+          </span>
+        </td>
+      </tr>
+    `;
+  }).filter(row => row).join('');
+  
+  updateTodayStats();
+  updateStudentCount();
+}
+
+function updateTodayStats() {
+  const presentCount = filteredStudents.filter(s => s.name && currentRecord.attendance[s.id]).length;
+  const absentCount = filteredStudents.filter(s => s.name && !currentRecord.attendance[s.id] && !currentRecord.excused[s.id]).length;
+  const excusedCount = filteredStudents.filter(s => s.name && currentRecord.excused[s.id]).length;
+  
+  document.getElementById('todayPresentCount').textContent = presentCount;
+  document.getElementById('todayAbsentCount').textContent = absentCount;
+  document.getElementById('todayExcusedCount').textContent = excusedCount;
+}
+
+function updateStudentCount() {
+  const namedStudents = students.filter(s => s.name && s.name.trim()).length;
+  document.getElementById('studentCount').textContent = `${namedStudents} طالب نشط`;
+}
+
+async function toggleAttendance(studentId) {
+  const student = students.find(s => s.id === studentId);
+  if (!student) return;
+  
+  if (!currentRecord.attendance[studentId] && !currentRecord.excused[studentId]) {
+    currentRecord.attendance[studentId] = true;
+    delete currentRecord.excused[studentId];
+    
+    await showEnhancedAttendanceModal(student, studentId, 'present');
+    
+  } else if (currentRecord.attendance[studentId]) {
+    delete currentRecord.attendance[studentId];
+    currentRecord.excused[studentId] = true;
+    
+    await showEnhancedAttendanceModal(student, studentId, 'excused');
+    
+  } else {
+    delete currentRecord.excused[studentId];
+  }
+  
+  renderStudentsTable();
+  
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const paymentKey = `${studentId}-${currentMonth}`;
+  const isPaid = payments[paymentKey];
+  
+  if (!isPaid && currentRecord.attendance[studentId]) {
+    await checkAndAddPaymentAlert(student);
+  }
+}
+
+async function checkAndAddPaymentAlert(student) {
+  await loadAlerts();
+  
+  const existingAlert = alerts.find(a => 
+    a.message && a.message.includes(`رقم الطالب: ${student.id}`) && a.title.includes('💰')
+  );
+  
+  if (!existingAlert) {
+    const gradeLabel = getGradeLabel(currentGrade);
+    await addSmartAlert({
+      type: 'danger',
+      title: '💰 تنبيه: طالب لم يدفع',
+      message: `الطالب: ${student.name}\nرقم الطالب: ${student.id}\nالصف: ${gradeLabel}\n\nلم يتم العثور على دفع شهري`
+    });
+  }
+}
+
+async function showEnhancedAttendanceModal(student, studentId, type) {
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const paymentKey = `${studentId}-${currentMonth}`;
+  const paymentStatus = payments[paymentKey];
+  const info = await getStudentInfo(studentId);
+  
+  let messageHtml = '<div style="text-align: center;">';
+  messageHtml += '<div style="font-size: 20px; font-weight: 700; margin-bottom: 16px;">';
+  messageHtml += `✅ تم تسجيل ${type === 'present' ? 'الحضور' : 'الاستئذان'} ل ${student.name}`;
+  messageHtml += '</div>';
+  
+  if (paymentStatus) {
+    messageHtml += '<div style="background: #e8f5e9; padding: 12px; border-radius: 8px; margin: 12px 0; border-right: 4px solid var(--green);">';
+    messageHtml += '<div style="color: var(--green); font-weight: 600;">✓ تم الدفع الشهري</div>';
+    messageHtml += '</div>';
+  } else {
+    messageHtml += '<div style="background: #ffebee; padding: 12px; border-radius: 8px; margin: 12px 0; border-right: 4px solid var(--red);">';
+    messageHtml += '<div style="color: var(--red); font-weight: 600;">✗ لم يتم الدفع الشهري</div>';
+    messageHtml += '</div>';
+  }
+  
+  if (type === 'present' && student.wasAbsentLastSession === true && student.consecutiveAbsent > 0) {
+    const absences = student.consecutiveAbsent;
+    const gradeLabel = getGradeLabel(currentGrade);
+    
+    if (absences === 1) {
+      messageHtml += '<div style="background: #fff3e0; padding: 12px; border-radius: 8px; margin: 12px 0; border-right: 4px solid var(--yellow);">';
+      messageHtml += '<div style="color: var(--yellow); font-weight: 600;">⚠️ غاب حصة واحدة</div>';
+      messageHtml += '</div>';
+      
+      await addSmartAlert({
+        type: 'warning',
+        title: `⚠️ تنبيه: الطالب ${student.name} عاد بعد غياب`,
+        message: `الطالب: ${student.name}\nرقم الطالب: ${studentId}\nالصف: ${gradeLabel}\n\nغاب حصة واحدة`
+      });
+    } else if (absences === 2) {
+      messageHtml += '<div style="background: #fff3e0; padding: 12px; border-radius: 8px; margin: 12px 0; border-right: 4px solid var(--yellow);">';
+      messageHtml += '<div style="color: var(--yellow); font-weight: 600;">⚠️ غاب حصتين</div>';
+      messageHtml += '</div>';
+      
+      await addSmartAlert({
+        type: 'warning',
+        title: `⚠️ تنبيه: الطالب ${student.name} عاد بعد غياب`,
+        message: `الطالب: ${student.name}\nرقم الطالب: ${studentId}\nالصف: ${gradeLabel}\n\nغاب حصتين`
+      });
+    } else if (absences >= 3) {
+      const guardianPhone = info?.guardianPhone || 'غير محدد';
+      messageHtml += '<div style="background: #ffebee; padding: 16px; border-radius: 8px; margin: 12px 0; border-right: 4px solid var(--red);">';
+      messageHtml += `<div style="color: var(--red); font-weight: 700; margin-bottom: 8px;">🚨 غاب ${absences} حصص</div>`;
+      messageHtml += `<div style="font-weight: 600; margin-bottom: 4px;">رقم ولي الأمر: ${guardianPhone}</div>`;
+      messageHtml += '<div style="color: var(--red); font-size: 14px;">الرجاء الاتصال بولي امر الطالب</div>';
+      messageHtml += '</div>';
+      
+      await addSmartAlert({
+        type: 'danger',
+        title: `🚨 تنبيه عاجل: الطالب ${student.name} غاب ${absences} حصص`,
+        message: `الطالب: ${student.name}\nرقم الطالب: ${studentId}\nالصف: ${gradeLabel}\n\nغاب ${absences} حصص\nرقم ولي الأمر: ${guardianPhone}\n\nالرجاء الاتصال بولي أمر الطالب`
+      });
+    }
+  }
+  
+  messageHtml += '</div>';
+  
+  showGlassModal('success', '', false);
+  document.getElementById('glassText').innerHTML = messageHtml;
+  
+  setTimeout(() => {
+    closeGlassModal();
+  }, 1500);
+}
+
+async function quickMarkPresentInline() {
+  const studentId = parseInt(document.getElementById('quickStudentIdInline').value);
+  if (!studentId || studentId < 1 || studentId > 6000) {
+    showGlassModal('error', 'الرجاء إدخال رقم طالب صحيح (1-6000)', false);
+    return;
+  }
+  
+  let foundStudent = null;
+  let foundGrade = null;
+  
+  for (const grade of ['1st', '2nd', '3rd']) {
+    const range = GRADE_RANGES[grade];
+    if (studentId >= range.start && studentId <= range.end) {
+      foundGrade = grade;
+      if (foundGrade !== currentGrade) {
+        currentGrade = foundGrade;
+        await loadStudents();
+        switchGrade(foundGrade);
+      }
+      foundStudent = students.find(s => s.id === studentId);
+      break;
+    }
+  }
+  
+  if (!foundStudent || !foundStudent.name) {
+    showGlassModal('error', 'الطالب غير موجود أو لم يتم إدخال اسمه', false);
+    return;
+  }
+  
+  if (currentRecord.attendance[studentId]) {
+    showGlassModal('warning', `⚠️ الطالب ${foundStudent.name} (رقم ${studentId}) محضّر بالفعل!`, false);
+    document.getElementById('quickStudentIdInline').value = '';
+    return;
+  }
+  
+  currentRecord.attendance[studentId] = true;
+  delete currentRecord.excused[studentId];
+  
+  renderStudentsTable();
+  
+  await showEnhancedAttendanceModal(foundStudent, studentId, 'present');
+  
+  document.getElementById('quickStudentIdInline').value = '';
+  
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const paymentKey = `${studentId}-${currentMonth}`;
+  const isPaid = payments[paymentKey];
+  
+  if (!isPaid) {
+    await checkAndAddPaymentAlert(foundStudent);
+  }
+}
+
+async function quickMarkExcusedInline() {
+  const studentId = parseInt(document.getElementById('quickStudentIdInline').value);
+  if (!studentId || studentId < 1 || studentId > 6000) {
+    showGlassModal('error', 'الرجاء إدخال رقم طالب صحيح (1-6000)', false);
+    return;
+  }
+  
+  let foundStudent = null;
+  let foundGrade = null;
+  
+  for (const grade of ['1st', '2nd', '3rd']) {
+    const range = GRADE_RANGES[grade];
+    if (studentId >= range.start && studentId <= range.end) {
+      foundGrade = grade;
+      if (foundGrade !== currentGrade) {
+        currentGrade = foundGrade;
+        await loadStudents();
+        switchGrade(foundGrade);
+      }
+      foundStudent = students.find(s => s.id === studentId);
+      break;
+    }
+  }
+  
+  if (!foundStudent || !foundStudent.name) {
+    showGlassModal('error', 'الطالب غير موجود أو لم يتم إدخال اسمه', false);
+    return;
+  }
+  
+  if (currentRecord.excused[studentId]) {
+    showGlassModal('warning', `⚠️ الطالب ${foundStudent.name} (رقم ${studentId}) مستأذن بالفعل!`, false);
+    document.getElementById('quickStudentIdInline').value = '';
+    return;
+  }
+  
+  delete currentRecord.attendance[studentId];
+  currentRecord.excused[studentId] = true;
+  
+  renderStudentsTable();
+  
+  await showEnhancedAttendanceModal(foundStudent, studentId, 'excused');
+  
+  document.getElementById('quickStudentIdInline').value = '';
+}
+
+async function togglePayment(studentId) {
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const paymentKey = `${studentId}-${currentMonth}`;
+  
+  payments[paymentKey] = !payments[paymentKey];
+  
+  await savePayments();
+  renderStudentsTable();
+  
+  const student = students.find(s => s.id === studentId);
+  if (payments[paymentKey]) {
+    await removePaymentAlert(studentId);
+  } else if (student && student.name) {
+    await checkAndAddPaymentAlert(student);
+  }
+}
+
+async function savePayments() {
+  const db = dbs[currentGrade];
+  const transaction = db.transaction(['payments'], 'readwrite');
+  const store = transaction.objectStore('payments');
+  
+  for (const [key, value] of Object.entries(payments)) {
+    store.put({ key, value });
+  }
+  
+  return new Promise((resolve) => {
+    transaction.oncomplete = () => resolve();
+  });
+}
+
+async function loadPayments() {
+  const db = dbs[currentGrade];
+  const transaction = db.transaction(['payments'], 'readonly');
+  const store = transaction.objectStore('payments');
+  const request = store.getAll();
+  
+  return new Promise((resolve) => {
+    request.onsuccess = () => {
+      payments = {};
+      request.result.forEach(item => {
+        payments[item.key] = item.value;
+      });
+      resolve();
+    };
+  });
+}
+
+async function removePaymentAlert(studentId) {
+  await loadAlerts();
+  
+  const alertsToRemove = alerts.filter(a => 
+    a.message && a.message.includes(`رقم الطالب: ${studentId}`) && a.title.includes('💰')
+  );
+  
+  if (alertsToRemove.length > 0) {
+    const db = dbs[currentGrade];
+    const transaction = db.transaction(['alerts'], 'readwrite');
+    const store = transaction.objectStore('alerts');
+    
+    for (const alert of alertsToRemove) {
+      store.delete(alert.id);
+    }
+    
+    await new Promise((resolve) => {
+      transaction.oncomplete = () => resolve();
+    });
+    
+    await loadAlerts();
+    updateBellBadge();
+  }
+}
+
+async function saveNow() {
+  if (!currentSchedule) {
+    showGlassModal('warning', 'الرجاء اختيار معاد محدد لحفظ بياناته', false);
+    return;
+  }
+  
+  const scheduleStudents = filteredStudents.filter(s => s.schedule === currentSchedule && s.name);
+  const hasAttendance = scheduleStudents.some(s => currentRecord.attendance[s.id] || currentRecord.excused[s.id]);
+  
+  if (!hasAttendance) {
+    showGlassModal('warning', 'لا يوجد حضور مسجل لطلاب هذا المعاد', false);
+    return;
+  }
+  
+  const db = dbs[currentGrade];
+  const transaction = db.transaction(['attendance', 'students'], 'readwrite');
+  const store = transaction.objectStore('attendance');
+  const studentStore = transaction.objectStore('students');
+  
+  const scheduleAttendance = {};
+  const scheduleExcused = {};
+  const scheduleAbsent = {};
+  const allStudentIds = [];
+  
+  scheduleStudents.forEach(student => {
+    allStudentIds.push(student.id);
+    
+    if (currentRecord.attendance[student.id]) {
+      scheduleAttendance[student.id] = true;
+      
+      student.totalPresent++;
+      student.consecutiveAbsent = 0;
+      student.wasAbsentLastSession = false;
+      student.lastProcessedDate = currentRecord.date;
+      
+      const studentData = {
+        id: student.id,
+        name: student.name,
+        totalPresent: student.totalPresent,
+        totalAbsent: student.totalAbsent,
+        totalExcused: student.totalExcused,
+        consecutiveAbsent: student.consecutiveAbsent,
+        lastProcessedDate: student.lastProcessedDate,
+        lastAbsenceDate: student.lastAbsenceDate,
+        wasAbsentLastSession: student.wasAbsentLastSession
+      };
+      studentStore.put(studentData);
+      
+    } else if (currentRecord.excused[student.id]) {
+      scheduleExcused[student.id] = true;
+      
+      student.totalExcused++;
+      student.consecutiveAbsent = 0;
+      student.wasAbsentLastSession = false;
+      student.lastProcessedDate = currentRecord.date;
+      
+      const studentData = {
+        id: student.id,
+        name: student.name,
+        totalPresent: student.totalPresent,
+        totalAbsent: student.totalAbsent,
+        totalExcused: student.totalExcused,
+        consecutiveAbsent: student.consecutiveAbsent,
+        lastProcessedDate: student.lastProcessedDate,
+        lastAbsenceDate: student.lastAbsenceDate,
+        wasAbsentLastSession: student.wasAbsentLastSession
+      };
+      studentStore.put(studentData);
+      
+    } else {
+      scheduleAbsent[student.id] = true;
+      
+      student.consecutiveAbsent++;
+      student.totalAbsent++;
+      student.lastAbsenceDate = currentRecord.date;
+      student.lastProcessedDate = currentRecord.date;
+      student.wasAbsentLastSession = true;
+      
+      const studentData = {
+        id: student.id,
+        name: student.name,
+        totalPresent: student.totalPresent,
+        totalAbsent: student.totalAbsent,
+        totalExcused: student.totalExcused,
+        consecutiveAbsent: student.consecutiveAbsent,
+        lastProcessedDate: student.lastProcessedDate,
+        lastAbsenceDate: student.lastAbsenceDate,
+        wasAbsentLastSession: student.wasAbsentLastSession
+      };
+      studentStore.put(studentData);
+    }
+  });
+  
+  const recordToSave = {
+    date: currentRecord.date,
+    schedule: currentSchedule,
+    grade: currentGrade,
+    attendance: scheduleAttendance,
+    excused: scheduleExcused,
+    absent: scheduleAbsent,
+    allStudentIds: allStudentIds,
+    timestamp: new Date().toISOString()
+  };
+  
+  store.add(recordToSave);
+  
+  transaction.oncomplete = () => {
+    showGlassModal('success', `تم حفظ سجل ${currentSchedule} بنجاح 💾`, false);
+    
+    scheduleStudents.forEach(student => {
+      delete currentRecord.attendance[student.id];
+      delete currentRecord.excused[student.id];
+    });
+    
+    renderStudentsTable();
+  };
+}
+
+function newDay() {
+  const currentDate = new Date(currentRecord.date);
+  currentDate.setDate(currentDate.getDate() + 1);
+  const newDate = currentDate.toISOString().split('T')[0];
+  
+  currentRecord = {
+    date: newDate,
+    attendance: {},
+    excused: {}
+  };
+  document.getElementById('sessionDate').value = currentRecord.date;
+  updateDate();
+  renderStudentsTable();
+  showGlassModal('success', `تم الانتقال ليوم ${newDate} ✨`, false);
+}
+
+function confirmDeleteAllData() {
+  showGlassModal('warning', 'هل أنت متأكد من حذف جميع بيانات الموقع؟ لا يمكن التراجع عن هذا الإجراء!', true, async () => {
+    for (const grade of ['1st', '2nd', '3rd']) {
+      await indexedDB.deleteDatabase(DB_NAMES[grade]);
+    }
+    
+    showGlassModal('success', 'تم حذف جميع البيانات بنجاح. سيتم إعادة تحميل الصفحة...', false);
+    
+    setTimeout(() => {
+      location.reload(true);
+    }, 2000);
+  });
+}
+
+async function globalSearch() {
+  const query = document.getElementById('globalSearch').value.toLowerCase().trim();
+  if (!query) {
+    showGlassModal('error', 'الرجاء إدخال نص للبحث', false);
+    return;
+  }
+  
+  showGlassModal('success', 'جاري البحث...', false);
+  
+  const foundStudents = [];
+  const savedGrade = currentGrade;
+  const isExactIdMatch = /^\d+$/.test(query);
+  
+  for (const grade of ['1st', '2nd', '3rd']) {
+    currentGrade = grade;
+    await loadStudents();
+    
+    for (const student of students) {
+      if (!student.name) continue;
+      
+      const id = student.id.toString();
+      const name = student.name.toLowerCase();
+      const schedule = (student.schedule || '').toLowerCase();
+      
+      const info = await getStudentInfo(student.id, grade);
+      const phone = (info.phone || '').toLowerCase();
+      const guardianPhone = (info.guardianPhone || '').toLowerCase();
+      const country = (info.country || '').toLowerCase();
+      
+      if (id === query || 
+          name.includes(query) || 
+          schedule.includes(query) ||
+          phone.includes(query) ||
+          guardianPhone.includes(query) ||
+          country.includes(query)) {
+        foundStudents.push({
+          student: student,
+          grade: grade,
+          info: info,
+          isExactId: id === query
+        });
+      }
+    }
+  }
+  
+  currentGrade = savedGrade;
+  await loadStudents();
+  
+  if (foundStudents.length === 0) {
+    showGlassModal('error', 'هذا الطالب غير موجود', false);
+    return;
+  }
+  
+  const exactIdMatch = foundStudents.find(f => f.isExactId);
+  if (isExactIdMatch && exactIdMatch) {
+    const foundStudent = exactIdMatch.student;
+    const foundGrade = exactIdMatch.grade;
+    const info = exactIdMatch.info;
+    const gradeLabel = getGradeLabel(foundGrade);
+  
+    currentGrade = foundGrade;
+    await loadStudents();
+    
+    const namedStudents = students.filter(s => s.name && s.name.trim());
+    const sorted = namedStudents.sort((a, b) => {
+      const attendanceA = a.totalPresent / (a.totalPresent + a.totalAbsent + a.totalExcused) || 0;
+      const attendanceB = b.totalPresent / (b.totalPresent + b.totalAbsent + b.totalExcused) || 0;
+      return attendanceB - attendanceA;
+    });
+    
+    const rank = sorted.findIndex(s => s.id === foundStudent.id) + 1;
+    
+    currentGrade = savedGrade;
+    await loadStudents();
+    const total = foundStudent.totalPresent + foundStudent.totalAbsent + foundStudent.totalExcused;
+    const attendanceRate = total > 0 ? ((foundStudent.totalPresent / total) * 100).toFixed(1) : '0.0';
+    
+    const content = document.getElementById('searchResultsContent');
+    content.innerHTML = `
+      <div style="text-align: center; margin-bottom: 30px;">
+        <div style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--green) 0%, var(--light-green) 100%); 
+          border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
+          font-size: 50px; color: white; box-shadow: 0 4px 20px rgba(46, 125, 50, 0.3);">👤</div>
+        <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 8px; color: var(--text-dark);">${foundStudent.name}</h2>
+        <p style="font-size: 18px; color: var(--text-muted);">رقم ${foundStudent.id} • ${gradeLabel}</p>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; text-align: right;">
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">رقم هاتف الطالب</div>
+          <div style="font-size: 18px; font-weight: 600; color: var(--text-dark);">${info?.phone || 'غير محدد'}</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">رقم هاتف ولي الأمر</div>
+          <div style="font-size: 18px; font-weight: 600; color: var(--text-dark);">${info?.guardianPhone || 'غير محدد'}</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">ميعاد الحصة</div>
+          <div style="font-size: 18px; font-weight: 600; color: var(--text-dark);">${info?.schedule || 'غير محدد'}</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">البلد</div>
+          <div style="font-size: 18px; font-weight: 600; color: var(--text-dark);">${info?.country || 'غير محدد'}</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">نسبة الحضور</div>
+          <div style="color: var(--green); font-size: 24px; font-weight: 700;">${attendanceRate}%</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">الترتيب في قائمة المتفوقين</div>
+          <div style="color: var(--gold); font-size: 24px; font-weight: 700;">#${rank}</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">عدد أيام الحضور</div>
+          <div style="color: var(--green);">${foundStudent.totalPresent} يوم</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">عدد أيام الغياب</div>
+          <div style="color: var(--red);">${foundStudent.totalAbsent} يوم</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">عدد أيام الاستئذان</div>
+          <div style="color: var(--yellow);">${foundStudent.totalExcused} يوم</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">الغياب المتتالي الحالي</div>
+          <div style="color: ${foundStudent.consecutiveAbsent >= 3 ? 'var(--red)' : 'var(--text-dark)'};">
+            ${foundStudent.consecutiveAbsent} ${foundStudent.consecutiveAbsent >= 3 ? '⚠️' : ''}
+          </div>
+        </div>
+      </div>
+    `;
+    
+    closeGlassModal();
+    showPage('search-results');
+  } else if (foundStudents.length === 1) {
+    const foundStudent = foundStudents[0].student;
+    const foundGrade = foundStudents[0].grade;
+    const info = foundStudents[0].info;
+    const gradeLabel = getGradeLabel(foundGrade);
+  
+    currentGrade = foundGrade;
+    await loadStudents();
+    
+    const namedStudents = students.filter(s => s.name && s.name.trim());
+    const sorted = namedStudents.sort((a, b) => {
+      const attendanceA = a.totalPresent / (a.totalPresent + a.totalAbsent + a.totalExcused) || 0;
+      const attendanceB = b.totalPresent / (b.totalPresent + b.totalAbsent + b.totalExcused) || 0;
+      return attendanceB - attendanceA;
+    });
+    
+    const rank = sorted.findIndex(s => s.id === foundStudent.id) + 1;
+    
+    currentGrade = savedGrade;
+    await loadStudents();
+    const total = foundStudent.totalPresent + foundStudent.totalAbsent + foundStudent.totalExcused;
+    const attendanceRate = total > 0 ? ((foundStudent.totalPresent / total) * 100).toFixed(1) : '0.0';
+    
+    const content = document.getElementById('searchResultsContent');
+    content.innerHTML = `
+      <div style="text-align: center; margin-bottom: 30px;">
+        <div style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--green) 0%, var(--light-green) 100%); 
+          border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
+          font-size: 50px; color: white; box-shadow: 0 4px 20px rgba(46, 125, 50, 0.3);">👤</div>
+        <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 8px; color: var(--text-dark);">${foundStudent.name}</h2>
+        <p style="font-size: 18px; color: var(--text-muted);">رقم ${foundStudent.id} • ${gradeLabel}</p>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; text-align: right;">
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">رقم هاتف الطالب</div>
+          <div style="font-size: 18px; font-weight: 600; color: var(--text-dark);">${info?.phone || 'غير محدد'}</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">رقم هاتف ولي الأمر</div>
+          <div style="font-size: 18px; font-weight: 600; color: var(--text-dark);">${info?.guardianPhone || 'غير محدد'}</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">ميعاد الحصة</div>
+          <div style="font-size: 18px; font-weight: 600; color: var(--text-dark);">${info?.schedule || 'غير محدد'}</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">البلد</div>
+          <div style="font-size: 18px; font-weight: 600; color: var(--text-dark);">${info?.country || 'غير محدد'}</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">نسبة الحضور</div>
+          <div style="color: var(--green); font-size: 24px; font-weight: 700;">${attendanceRate}%</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">الترتيب في قائمة المتفوقين</div>
+          <div style="color: var(--gold); font-size: 24px; font-weight: 700;">#${rank}</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">عدد أيام الحضور</div>
+          <div style="color: var(--green);">${foundStudent.totalPresent} يوم</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">عدد أيام الغياب</div>
+          <div style="color: var(--red);">${foundStudent.totalAbsent} يوم</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">عدد أيام الاستئذان</div>
+          <div style="color: var(--yellow);">${foundStudent.totalExcused} يوم</div>
+        </div>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">الغياب المتتالي الحالي</div>
+          <div style="color: ${foundStudent.consecutiveAbsent >= 3 ? 'var(--red)' : 'var(--text-dark)'};">
+            ${foundStudent.consecutiveAbsent} ${foundStudent.consecutiveAbsent >= 3 ? '⚠️' : ''}
+          </div>
+        </div>
+      </div>
+    `;
+    
+    closeGlassModal();
+    showPage('search-results');
+  } else {
+    const content = document.getElementById('searchResultsContent');
+    let resultsHtml = `
+      <div style="text-align: center; margin-bottom: 24px;">
+        <h3 style="color: var(--green); margin-bottom: 12px;">🔍 نتائج البحث</h3>
+        <p style="color: var(--text-muted);">تم العثور على ${foundStudents.length} طالب</p>
+      </div>
+      <div style="display: grid; gap: 16px;">
+    `;
+    
+    for (const found of foundStudents) {
+      const student = found.student;
+      const grade = found.grade;
+      const gradeLabel = getGradeLabel(grade);
+      
+      resultsHtml += `
+        <div style="background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 12px; padding: 16px; 
+                    box-shadow: 0 4px 16px rgba(0,0,0,0.1); text-align: right; border: 2px solid var(--green);">
+          <h4 style="font-size: 18px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px;">
+            ${student.name}
+          </h4>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--text-muted); margin-bottom: 12px;">
+            <span>📝 رقم السجل: <strong style="color: var(--green);">${student.id}</strong></span>
+            <span>📚 الصف: <strong style="color: var(--green);">${gradeLabel}</strong></span>
+          </div>
+          <button class="btn btn-primary" onclick="viewStudentDetails(${student.id}, '${grade}')" 
+                  style="width: 100%;">
+            👁️ عرض البيانات
+          </button>
+        </div>
+      `;
+    }
+    
+    resultsHtml += '</div>';
+    content.innerHTML = resultsHtml;
+    
+    closeGlassModal();
+    showPage('search-results');
+  }
+}
+
+async function viewStudentDetails(studentId, grade) {
+  closeGlassModal();
+  
+  const savedGrade = currentGrade;
+  currentGrade = grade;
+  await loadStudents();
+  
+  const foundStudent = students.find(s => s.id === studentId);
+  if (!foundStudent) {
+    currentGrade = savedGrade;
+    await loadStudents();
+    showGlassModal('error', 'الطالب غير موجود', false);
+    return;
+  }
+  
+  const info = await getStudentInfo(studentId, grade);
+  const gradeLabel = getGradeLabel(grade);
+  
+  const namedStudents = students.filter(s => s.name && s.name.trim());
+  const sorted = namedStudents.sort((a, b) => {
+    const attendanceA = a.totalPresent / (a.totalPresent + a.totalAbsent + a.totalExcused) || 0;
+    const attendanceB = b.totalPresent / (b.totalPresent + b.totalAbsent + b.totalExcused) || 0;
+    return attendanceB - attendanceA;
+  });
+  
+  const rank = sorted.findIndex(s => s.id === foundStudent.id) + 1;
+  const total = foundStudent.totalPresent + foundStudent.totalAbsent + foundStudent.totalExcused;
+  const attendanceRate = total > 0 ? ((foundStudent.totalPresent / total) * 100).toFixed(1) : '0.0';
+  
+  const content = document.getElementById('searchResultsContent');
+  content.innerHTML = `
+    <div style="text-align: center; margin-bottom: 30px;">
+      <div style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--green) 0%, var(--light-green) 100%); 
+        border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
+        font-size: 50px; color: white; box-shadow: 0 4px 20px rgba(46, 125, 50, 0.3);">👤</div>
+      <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 8px; color: var(--text-dark);">${foundStudent.name}</h2>
+      <p style="font-size: 18px; color: var(--text-muted);">رقم ${foundStudent.id} • ${gradeLabel}</p>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; text-align: right;">
+      <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">رقم هاتف الطالب</div>
+        <div style="font-size: 18px; font-weight: 600; color: var(--text-dark);">${info?.phone || 'غير محدد'}</div>
+      </div>
+      <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">رقم هاتف ولي الأمر</div>
+        <div style="font-size: 18px; font-weight: 600; color: var(--text-dark);">${info?.guardianPhone || 'غير محدد'}</div>
+      </div>
+      <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">ميعاد الحصة</div>
+        <div style="font-size: 18px; font-weight: 600; color: var(--text-dark);">${info?.schedule || 'غير محدد'}</div>
+      </div>
+      <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">البلد</div>
+        <div style="font-size: 18px; font-weight: 600; color: var(--text-dark);">${info?.country || 'غير محدد'}</div>
+      </div>
+      <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">نسبة الحضور</div>
+        <div style="color: var(--green); font-size: 24px; font-weight: 700;">${attendanceRate}%</div>
+      </div>
+      <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">الترتيب في قائمة المتفوقين</div>
+        <div style="color: var(--gold); font-size: 24px; font-weight: 700;">#${rank}</div>
+      </div>
+      <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">عدد أيام الحضور</div>
+        <div style="color: var(--green);">${foundStudent.totalPresent} يوم</div>
+      </div>
+      <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">عدد أيام الغياب</div>
+        <div style="color: var(--red);">${foundStudent.totalAbsent} يوم</div>
+      </div>
+      <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">عدد أيام الاستئذان</div>
+        <div style="color: var(--yellow);">${foundStudent.totalExcused} يوم</div>
+      </div>
+      <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px;">الغياب المتتالي الحالي</div>
+        <div style="color: ${foundStudent.consecutiveAbsent >= 3 ? 'var(--red)' : 'var(--text-dark)'};">
+          ${foundStudent.consecutiveAbsent} ${foundStudent.consecutiveAbsent >= 3 ? '⚠️' : ''}
+        </div>
+      </div>
+    </div>
+  `;
+  
+  currentGrade = savedGrade;
+  await loadStudents();
+  
+  showPage('search-results');
+}
+
+async function deleteStudentData() {
+  const query = document.getElementById('globalSearch').value;
+  if (!query) {
+    showGlassModal('error', 'الرجاء إدخال رقم الطالب', false);
+    return;
+  }
+  
+  const studentId = parseInt(query);
+  if (isNaN(studentId) || studentId < 1 || studentId > 6000) {
+    showGlassModal('error', 'رقم الطالب غير صحيح (1-6000)', false);
+    return;
+  }
+  
+  showGlassModal('warning', `هل أنت متأكد من حذف بيانات الطالب رقم ${studentId} من جميع الصفوف؟`, true, async () => {
+    for (const grade of ['1st', '2nd', '3rd']) {
+      const range = GRADE_RANGES[grade];
+      if (studentId >= range.start && studentId <= range.end) {
+        const tempGrade = currentGrade;
+        currentGrade = grade;
+        
+        await loadStudents();
+        
+        const student = students.find(s => s.id === studentId);
+        if (student) {
+          student.name = '';
+          student.totalPresent = 0;
+          student.totalAbsent = 0;
+          student.totalExcused = 0;
+          student.consecutiveAbsent = 0;
+          student.lastProcessedDate = null;
+          student.lastAbsenceDate = null;
+          student.wasAbsentLastSession = false;
+          
+          saveStudents();
+          
+          const db = dbs[currentGrade];
+          const transaction = db.transaction(['studentInfo'], 'readwrite');
+          const store = transaction.objectStore('studentInfo');
+          store.delete(studentId);
+        }
+        
+        currentGrade = tempGrade;
+        break;
+      }
+    }
+    
+    await loadStudents();
+    renderStudentsTable();
+    showGlassModal('success', 'تم حذف بيانات الطالب بنجاح', false);
+  });
+}
+
+function toggleMenu() {
+  document.getElementById('menu').classList.toggle('active');
+}
+
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('menu');
+  const menuBtn = document.querySelector('.menu-btn');
+  if (!menu.contains(e.target) && e.target !== menuBtn) {
+    menu.classList.remove('active');
+  }
+});
+
+async function switchGrade(grade) {
+  const gradeLabels = {
+    '1st': 'الصف الأول الثانوي',
+    '2nd': 'الصف الثاني الثانوي',
+    '3rd': 'الصف الثالث الثانوي'
+  };
+  
+  showGlassModal('success', `تم الانتقال إلى ${gradeLabels[grade]} ✅`, false);
+  
+  currentGrade = grade;
+  currentSchedule = null;
+  
+  document.querySelectorAll('#mainPage .grade-tab').forEach(tab => tab.classList.remove('active'));
+  document.getElementById(`gradeTab${grade}`).classList.add('active');
+  
+  await loadStudents();
+  await loadPayments();
+  
+  renderScheduleButtons();
+  renderStudentsTable();
+}
+
+function showPage(pageName) {
+  document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+  
+  const pageMap = {
+    'main': 'mainPage',
+    'student-info': 'studentInfoPage',
+    'library': 'libraryPage',
+    'payments': 'paymentsPage',
+    'alerts': 'alertsPage',
+    'leaderboard': 'leaderboardPage',
+    'search-results': 'searchResultsPage',
+    'paymentsLibrary': 'paymentsLibraryPage',
+    'leaderboardLibrary': 'leaderboardLibraryPage',
+    'paymentAlerts': 'paymentAlertsPage',
+    'wallet': 'walletPage',
+    'walletLibrary': 'walletLibraryPage'
+  };
+  
+  const pageId = pageMap[pageName];
+  if (pageId) {
+    document.getElementById(pageId).classList.add('active');
+  }
+  
+  if (pageName === 'student-info') {
+    renderStudentInfo();
+  } else if (pageName === 'library') {
+    renderLibrary();
+  } else if (pageName === 'payments') {
+    renderPayments();
+  } else if (pageName === 'alerts') {
+    renderAlerts();
+  } else if (pageName === 'leaderboard') {
+    renderLeaderboard();
+  } else if (pageName === 'paymentsLibrary') {
+    renderPaymentsLibrary();
+  } else if (pageName === 'leaderboardLibrary') {
+    renderLeaderboardLibrary();
+  } else if (pageName === 'paymentAlerts') {
+    renderPaymentAlerts();
+  } else if (pageName === 'wallet') {
+    renderWalletPage();
+  } else if (pageName === 'walletLibrary') {
+    renderWalletLibrary();
+  }
+  
+  document.getElementById('menu').classList.remove('active');
+}
+
+function updateDate() {
+  const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  const dateObj = new Date(currentRecord.date + 'T00:00:00');
+  document.getElementById('currentDate').textContent = dateObj.toLocaleDateString('ar-EG', options);
+}
+
+function getGradeLabel(grade) {
+  const labels = {
+    '1st': 'الأول الثانوي',
+    '2nd': 'الثاني الثانوي',
+    '3rd': 'الثالث الثانوي'
+  };
+  return labels[grade];
+}
+
+function showGlassModal(type, message, hasButtons, confirmAction, autoClose = true) {
+  const modal = document.getElementById('glassModal');
+  const content = document.getElementById('glassContent');
+  const icon = document.getElementById('glassIcon');
+  const text = document.getElementById('glassText');
+  const buttons = document.getElementById('glassButtons');
+  const closeBtn = document.getElementById('modalCloseBtn');
+  
+  content.className = 'glass-content';
+  closeBtn.style.display = 'none';
+  
+  icon.className = 'glass-icon';
+  if (type === 'error') {
+    icon.classList.add('error');
+    icon.textContent = '✗';
+  } else if (type === 'warning') {
+    icon.classList.add('warning');
+    icon.textContent = '⚠';
+  } else {
+    icon.textContent = '✓';
+  }
+  
+  text.textContent = message;
+  
+  if (hasButtons) {
+    buttons.innerHTML = `
+      <button class="btn btn-danger" onclick="executeConfirmAction()">تأكيد</button>
+      <button class="btn btn-secondary" onclick="closeGlassModal()">إلغاء</button>
+    `;
+    confirmCallback = confirmAction;
+  } else {
+    buttons.innerHTML = '';
+    if (autoClose) {
+      setTimeout(closeGlassModal, 1500);
+    }
+  }
+  
+  modal.classList.add('active');
+}
+
+function closeGlassModal() {
+  document.getElementById('glassModal').classList.remove('active');
+  confirmCallback = null;
+}
+
+function executeConfirmAction() {
+  if (confirmCallback) {
+    confirmCallback();
+  }
+  closeGlassModal();
+}
+
+function showStudentsByStatus(status) {
+  const modal = document.getElementById('statsModal');
+  const title = document.getElementById('statsModalTitle');
+  const list = document.getElementById('statsStudentList');
+  
+  let filteredList = [];
+  let titleText = '';
+  let statusIcon = '';
+  
+  if (status === 'present') {
+    filteredList = filteredStudents.filter(s => s.name && currentRecord.attendance[s.id]);
+    titleText = 'قائمة الحاضرين';
+    statusIcon = '✔️';
+  } else if (status === 'absent') {
+    filteredList = filteredStudents.filter(s => s.name && !currentRecord.attendance[s.id] && !currentRecord.excused[s.id]);
+    titleText = 'قائمة الغائبين';
+    statusIcon = '❌';
+  } else if (status === 'excused') {
+    filteredList = filteredStudents.filter(s => s.name && currentRecord.excused[s.id]);
+    titleText = 'قائمة المستأذنين';
+    statusIcon = '🕒';
+  }
+  
+  title.textContent = titleText;
+  
+  if (filteredList.length === 0) {
+    list.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 40px;">لا يوجد طلاب في هذه القائمة</p>';
+  } else {
+    list.innerHTML = filteredList.map(student => `
+      <div style="background: var(--bg-green); padding: 12px 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div>
+          <div style="font-weight: 600; font-size: 16px;">${statusIcon} ${student.name}</div>
+          <div style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">رقم الطالب: ${student.id}</div>
+        </div>
+        <div style="text-align: left; color: var(--text-muted); font-size: 14px;">
+          ${getGradeLabel(currentGrade)}
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  modal.classList.add('active');
+}
+
+function closeStatsModal() {
+  document.getElementById('statsModal').classList.remove('active');
+}
+
+async function loadAlerts() {
+  const allGradeAlerts = [];
+  
+  for (const grade of ['1st', '2nd', '3rd']) {
+    const db = dbs[grade];
+    const transaction = db.transaction(['alerts'], 'readonly');
+    const store = transaction.objectStore('alerts');
+    const request = store.getAll();
+    
+    await new Promise((resolve) => {
+      request.onsuccess = () => {
+        request.result.forEach(alert => {
+          alert.grade = grade;
+          allGradeAlerts.push(alert);
+        });
+        resolve();
+      };
+    });
+  }
+  
+  alerts = allGradeAlerts;
+}
+
+async function saveAlert(alert, grade) {
+  const db = dbs[grade];
+  const transaction = db.transaction(['alerts'], 'readwrite');
+  const store = transaction.objectStore('alerts');
+  
+  return new Promise((resolve) => {
+    const request = store.add(alert);
+    request.onsuccess = () => resolve();
+    request.onerror = () => resolve();
+  });
+}
+
+async function addSmartAlert(alert) {
+  alert.timestamp = new Date().toISOString();
+  await saveAlert(alert, currentGrade);
+  await loadAlerts();
+  updateBellBadge();
+}
+
+async function renderAlerts() {
+  await loadAlerts();
+  
+  const content = document.getElementById('alertsContent');
+  
+  if (alerts.length === 0) {
+    content.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 40px;">لا توجد إشعارات</p>';
+    return;
+  }
+  
+  const sortedAlerts = alerts.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+  
+  content.innerHTML = sortedAlerts.map(alert => `
+    <div class="alert-item ${alert.type}">
+      <h3 style="margin-bottom: 8px; font-size: 16px; font-weight: 700;">${alert.title}</h3>
+      <p style="white-space: pre-wrap; margin-bottom: 8px;">${alert.message}</p>
+      <small style="color: var(--text-muted);">${new Date(alert.timestamp).toLocaleString('ar-EG')}</small>
+    </div>
+  `).join('');
+}
+
+async function renderPaymentAlerts() {
+  await loadAlerts();
+  
+  const content = document.getElementById('paymentAlertsContent');
+  
+  const paymentAlerts = alerts.filter(a => a.title.includes('💰'));
+  
+  if (paymentAlerts.length === 0) {
+    content.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 40px;">لا توجد إشعارات دفع</p>';
+    return;
+  }
+  
+  const html = paymentAlerts.map(alert => {
+    const studentId = alert.message.match(/رقم الطالب: (\d+)/)?.[1] || 'غير محدد';
+    const studentName = alert.message.match(/الطالب: ([^\n]+)/)?.[1] || 'غير محدد';
+    const grade = alert.message.match(/الصف: ([^\n]+)/)?.[1] || 'غير محدد';
+    
+    return `
+      <div class="alert-item ${alert.type}" style="padding: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="font-size: 18px; font-weight: 700;">💰 تنبيه دفع</h3>
+        </div>
+        <div style="background: #fff3e0; padding: 12px; border-radius: 8px; text-align: right;">
+          <div style="font-weight: 600; margin-bottom: 8px;">📝 الطالب: ${studentName}</div>
+          <div style="color: var(--text-muted); margin-bottom: 4px;">🔢 رقم السجل: ${studentId}</div>
+          <div style="color: var(--text-muted);">📘 الصف: ${grade}</div>
+        </div>
+        <p style="color: var(--text-muted); font-size: 14px; margin-top: 12px; text-align: left;">
+          ${new Date(alert.timestamp).toLocaleDateString('ar-EG')} - ${new Date(alert.timestamp).toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})}
+        </p>
+      </div>
+    `;
+  }).join('');
+  
+  content.innerHTML = html;
+}
+
+async function clearPaymentAlerts() {
+  showGlassModal('warning', 'هل أنت متأكد من مسح جميع إشعارات الدفع؟', true, async () => {
+    for (const grade of ['1st', '2nd', '3rd']) {
+      const db = dbs[grade];
+      const transaction = db.transaction(['alerts'], 'readwrite');
+      const store = transaction.objectStore('alerts');
+      const request = store.getAll();
+      
+      await new Promise((resolve) => {
+        request.onsuccess = async () => {
+          const allAlerts = request.result;
+          const paymentAlertIds = allAlerts.filter(a => a.title.includes('💰')).map(a => a.id);
+          
+          for (const id of paymentAlertIds) {
+            store.delete(id);
+          }
+          
+          resolve();
+        };
+      });
+      
+      await new Promise((resolve) => {
+        transaction.oncomplete = () => resolve();
+      });
+    }
+    
+    await loadAlerts();
+    await renderPaymentAlerts();
+    updateBellBadge();
+    showGlassModal('success', 'تم مسح جميع إشعارات الدفع', false);
+  });
+}
+
+async function clearAllAlerts() {
+  showGlassModal('warning', 'هل أنت متأكد من مسح جميع الإشعارات؟', true, async () => {
+    for (const grade of ['1st', '2nd', '3rd']) {
+      const db = dbs[grade];
+      const transaction = db.transaction(['alerts'], 'readwrite');
+      const store = transaction.objectStore('alerts');
+      await store.clear();
+    }
+    
+    alerts = [];
+    await renderAlerts();
+    updateBellBadge();
+    showGlassModal('success', 'تم مسح جميع الإشعارات', false);
+  });
+}
+
+function updateBellBadge() {
+  const badge = document.getElementById('bellBadge');
+  if (alerts.length > 0) {
+    badge.classList.add('active');
+  } else {
+    badge.classList.remove('active');
+  }
+}
+
+async function renderStudentInfo() {
+  const content = document.getElementById('studentInfoContent');
+  
+  let html = '';
+  
+  for (let tableIndex = 0; tableIndex < 5; tableIndex++) {
+    const scheduleValue = SCHEDULES[currentGrade][tableIndex] || '';
+    
+    html += `
+      <div style="margin-bottom: 40px;">
+        <div class="schedule-header">
+          <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--green);">
+            ميعاد الحصة ${tableIndex + 1}:
+          </label>
+          <input type="text" 
+                 class="schedule-input" 
+                 id="schedule_${currentGrade}_${tableIndex}"
+                 value="${scheduleValue}"
+                 placeholder="مثال: الأحد 2 - الثلاثاء 4"
+                 onchange="updateSchedule('${currentGrade}', ${tableIndex}, this.value)">
+        </div>
+        
+        <div class="info-table-header">
+          <button class="btn btn-danger btn-small" onclick="confirmDeleteTableData('${currentGrade}', ${tableIndex})">
+            🗑️ حذف بيانات الجدول
+          </button>
+        </div>
+        
+        <div class="table-container" style="max-height: 400px;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 60px;">#</th>
+                <th>الاسم</th>
+                <th>رقم الطالب</th>
+                <th>رقم ولي الأمر</th>
+                <th>ميعاد الحصة</th>
+                <th>البلد</th>
+                <th style="width: 100px;">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="infoBody_${currentGrade}_${tableIndex}"></tbody>
+          </table>
+        </div>
+      </div>
+      
+      ${tableIndex < 4 ? '<hr class="table-separator">' : ''}
+    `;
+  }
+  
+  html = `
+    <div style="margin-bottom: 20px;">
+      <h3 style="color: var(--green); margin: 20px 0 12px;">
+        📘 ${getGradeLabel(currentGrade)} (${GRADE_RANGES[currentGrade].start}-${GRADE_RANGES[currentGrade].end})
+      </h3>
+      <div class="grade-tabs">
+        <button class="grade-tab ${currentGrade === '1st' ? 'active' : ''}" onclick="switchInfoGrade('1st')">📘 الأول الثانوي</button>
+        <button class="grade-tab ${currentGrade === '2nd' ? 'active' : ''}" onclick="switchInfoGrade('2nd')">📗 الثاني الثانوي</button>
+        <button class="grade-tab ${currentGrade === '3rd' ? 'active' : ''}" onclick="switchInfoGrade('3rd')">📙 الثالث الثانوي</button>
+      </div>
+      <button class="btn btn-primary btn-small" onclick="showAddStudentModal('${currentGrade}')" style="margin: 16px 0;">
+        ➕ إضافة طالب جديد
+      </button>
+    </div>
+    ${html}
+  `;
+  
+  content.innerHTML = html;
+  
+  await loadStudents();
+  
+  for (let tableIndex = 0; tableIndex < 5; tableIndex++) {
+    const scheduleValue = SCHEDULES[currentGrade][tableIndex] || '';
+    const studentsForTable = students.filter(s => s.schedule === scheduleValue);
+    
+    const tbody = document.getElementById(`infoBody_${currentGrade}_${tableIndex}`);
+    if (tbody) {
+      if (studentsForTable.length === 0 || !scheduleValue) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">لا يوجد طلاب في هذا الجدول</td></tr>';
+      } else {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px;">جاري التحميل...</td></tr>';
+        
+        Promise.all(studentsForTable.map(async (student) => {
+          if (!student.name) return '';
+          const info = await getStudentInfo(student.id);
+          return `
+            <tr>
+              <td>${student.id}</td>
+              <td style="text-align: right;">${student.name}</td>
+              <td>${info.phone || 'غير محدد'}</td>
+              <td>${info.guardianPhone || 'غير محدد'}</td>
+              <td>${info.schedule || 'غير محدد'}</td>
+              <td>${info.country || 'غير محدد'}</td>
+              <td>
+                <button class="btn btn-secondary btn-small" onclick="editStudentInfo(${student.id})" style="margin-left: 4px;">✏️</button>
+                <button class="btn btn-danger btn-small" onclick="confirmDeleteStudent(${student.id})">🗑️</button>
+              </td>
+            </tr>
+          `;
+        })).then(rows => {
+          tbody.innerHTML = rows.filter(r => r).join('');
+        });
+      }
+    }
+  }
+}
+
+async function switchInfoGrade(grade) {
+  currentGrade = grade;
+  await renderStudentInfo();
+}
+
+async function updateSchedule(grade, index, value) {
+  SCHEDULES[grade][index] = value;
+  await saveSchedules();
+  await renderStudentInfo();
+  showGlassModal('success', 'تم تحديث ميعاد الحصة', false);
+}
+
+function confirmDeleteTableData(grade, tableIndex) {
+  const scheduleValue = SCHEDULES[grade][tableIndex] || '';
+  showGlassModal('warning', `هل أنت متأكد من حذف جميع بيانات الطلاب في جدول "${scheduleValue}"؟`, true, async () => {
+    await deleteTableData(grade, tableIndex);
+  });
+}
+
+async function deleteTableData(grade, tableIndex) {
+  const tempGrade = currentGrade;
+  currentGrade = grade;
+  await loadStudents();
+  
+  const scheduleValue = SCHEDULES[grade][tableIndex] || '';
+  const studentsToDelete = students.filter(s => s.schedule === scheduleValue);
+  
+  for (const student of studentsToDelete) {
+    student.name = '';
+    student.totalPresent = 0;
+    student.totalAbsent = 0;
+    student.totalExcused = 0;
+    student.consecutiveAbsent = 0;
+    student.lastProcessedDate = null;
+    student.lastAbsenceDate = null;
+    student.wasAbsentLastSession = false;
+    
+    const db = dbs[currentGrade];
+    const transaction = db.transaction(['studentInfo'], 'readwrite');
+    const store = transaction.objectStore('studentInfo');
+    store.delete(student.id);
+  }
+  
+  saveStudents();
+  
+  currentGrade = tempGrade;
+  await renderStudentInfo();
+  showGlassModal('success', 'تم حذف بيانات الجدول بنجاح', false);
+}
+
+async function showAddStudentModal(grade) {
+  currentAddStudentGrade = grade;
+  
+  const tempGrade = currentGrade;
+  currentGrade = grade;
+  await loadStudents();
+  
+  const range = GRADE_RANGES[grade];
+  let nextId = range.start;
+  for (let i = range.start; i <= range.end; i++) {
+    const student = students.find(s => s.id === i);
+    if (!student || !student.name) {
+      nextId = i;
+      break;
+    }
+    nextId = i + 1;
+  }
+  
+  currentGrade = tempGrade;
+  
+  document.getElementById('newStudentId').value = nextId;
+  document.getElementById('newStudentName').value = '';
+  document.getElementById('newStudentSchedule').value = '';
+  document.getElementById('newStudentPhone').value = '';
+  document.getElementById('newStudentGuardianPhone').value = '';
+  document.getElementById('newStudentCountry').value = '';
+  document.getElementById('scheduleValidationMessage').innerHTML = '';
+  document.getElementById('phoneValidationMessage').innerHTML = '';
+  document.getElementById('guardianPhoneValidationMessage').innerHTML = '';
+  
+  document.getElementById('addStudentModal').classList.add('active');
+}
+
+function closeAddStudentModal() {
+  document.getElementById('addStudentModal').classList.remove('active');
+}
+
+async function addNewStudent() {
+  const studentId = parseInt(document.getElementById('newStudentId').value);
+  const name = document.getElementById('newStudentName').value.trim();
+  const schedule = document.getElementById('newStudentSchedule').value.trim();
+  const phone = document.getElementById('newStudentPhone').value.trim();
+  const guardianPhone = document.getElementById('newStudentGuardianPhone').value.trim();
+  const country = document.getElementById('newStudentCountry').value.trim();
+  
+  document.getElementById('phoneValidationMessage').innerHTML = '';
+  document.getElementById('guardianPhoneValidationMessage').innerHTML = '';
+  document.getElementById('scheduleValidationMessage').innerHTML = '';
+  
+  if (!studentId || !name || !schedule) {
+    showGlassModal('error', 'الرجاء ملء جميع الحقول المطلوبة', false);
+    return;
+  }
+  
+  if (phone && phone.length !== 11) {
+    document.getElementById('phoneValidationMessage').innerHTML = 
+      '<span style="color: var(--red); font-weight: 600; font-size: 14px;">❌ رقم التليفون يجب أن يكون 11 رقم</span>';
+    return;
+  }
+  
+  if (guardianPhone && guardianPhone.length !== 11) {
+    document.getElementById('guardianPhoneValidationMessage').innerHTML = 
+      '<span style="color: var(--red); font-weight: 600; font-size: 14px;">❌ رقم ولي الأمر يجب أن يكون 11 رقم</span>';
+    return;
+  }
+  
+  const range = GRADE_RANGES[currentAddStudentGrade];
+  if (studentId < range.start || studentId > range.end) {
+    showGlassModal('error', `رقم الطالب يجب أن يكون بين ${range.start} و ${range.end}`, false);
+    return;
+  }
+  
+  const scheduleExists = SCHEDULES[currentAddStudentGrade].includes(schedule);
+  if (!scheduleExists) {
+    document.getElementById('scheduleValidationMessage').innerHTML = 
+      '<span style="color: var(--red); font-weight: 600;">❌ هذا الميعاد غير موجود</span>';
+    return;
+  }
+  
+  const tempGrade = currentGrade;
+  currentGrade = currentAddStudentGrade;
+  await loadStudents();
+  
+  const student = students.find(s => s.id === studentId);
+  if (student) {
+    student.name = name;
+    student.schedule = schedule;
+    
+    await saveStudentInfo(studentId, {
+      phone,
+      guardianPhone,
+      schedule,
+      country
+    });
+    
+    saveStudents();
+  }
+  
+  currentGrade = tempGrade;
+  
+  closeAddStudentModal();
+  await renderStudentInfo();
+  showGlassModal('success', `تم إضافة الطالب ${name} بنجاح`, false);
+}
+
+let currentEditStudentId = null;
+
+async function editStudentInfo(studentId) {
+  const info = await getStudentInfo(studentId);
+  const student = students.find(s => s.id === studentId);
+  
+  if (!student) return;
+  
+  currentEditStudentId = studentId;
+  
+  document.getElementById('editStudentId').value = studentId;
+  document.getElementById('editStudentName').value = student.name;
+  document.getElementById('editStudentPhone').value = info.phone || '';
+  document.getElementById('editStudentGuardianPhone').value = info.guardianPhone || '';
+  document.getElementById('editStudentSchedule').value = info.schedule || '';
+  document.getElementById('editStudentCountry').value = info.country || '';
+  document.getElementById('editStudentIdValidationMessage').innerHTML = '';
+  document.getElementById('editPhoneValidationMessage').innerHTML = '';
+  document.getElementById('editGuardianPhoneValidationMessage').innerHTML = '';
+  document.getElementById('editScheduleValidationMessage').innerHTML = '';
+  
+  document.getElementById('editStudentModal').classList.add('active');
+}
+
+function closeEditStudentModal() {
+  document.getElementById('editStudentModal').classList.remove('active');
+  currentEditStudentId = null;
+}
+
+async function saveEditedStudentInfo() {
+  if (!currentEditStudentId) return;
+  
+  const newStudentId = parseInt(document.getElementById('editStudentId').value);
+  const name = document.getElementById('editStudentName').value.trim();
+  const phone = document.getElementById('editStudentPhone').value.trim();
+  const guardianPhone = document.getElementById('editStudentGuardianPhone').value.trim();
+  const schedule = document.getElementById('editStudentSchedule').value.trim();
+  const country = document.getElementById('editStudentCountry').value.trim();
+  
+  document.getElementById('editStudentIdValidationMessage').innerHTML = '';
+  document.getElementById('editPhoneValidationMessage').innerHTML = '';
+  document.getElementById('editGuardianPhoneValidationMessage').innerHTML = '';
+  document.getElementById('editScheduleValidationMessage').innerHTML = '';
+  
+  const range = GRADE_RANGES[currentGrade];
+  if (!newStudentId || newStudentId < range.start || newStudentId > range.end) {
+    document.getElementById('editStudentIdValidationMessage').innerHTML = 
+      `<span style="color: var(--red); font-weight: 600; font-size: 14px;">❌ رقم الطالب يجب أن يكون بين ${range.start} و ${range.end}</span>`;
+    return;
+  }
+  
+  if (newStudentId !== currentEditStudentId) {
+    const targetStudent = students.find(s => s.id === newStudentId);
+    if (targetStudent && targetStudent.name) {
+      document.getElementById('editStudentIdValidationMessage').innerHTML = 
+        '<span style="color: var(--red); font-weight: 600; font-size: 14px;">❌ هذا الرقم مستخدم بالفعل</span>';
+      return;
+    }
+  }
+  
+  if (phone && phone.length !== 11) {
+    document.getElementById('editPhoneValidationMessage').innerHTML = 
+      '<span style="color: var(--red); font-weight: 600; font-size: 14px;">❌ رقم التليفون يجب أن يكون 11 رقم</span>';
+    return;
+  }
+  
+  if (guardianPhone && guardianPhone.length !== 11) {
+    document.getElementById('editGuardianPhoneValidationMessage').innerHTML = 
+      '<span style="color: var(--red); font-weight: 600; font-size: 14px;">❌ رقم ولي الأمر يجب أن يكون 11 رقم</span>';
+    return;
+  }
+  
+  if (schedule && !SCHEDULES[currentGrade].includes(schedule)) {
+    document.getElementById('editScheduleValidationMessage').innerHTML = 
+      '<span style="color: var(--red); font-weight: 600;">❌ هذا الميعاد غير موجود</span>';
+    return;
+  }
+  
+  if (newStudentId !== currentEditStudentId) {
+    const oldStudent = students.find(s => s.id === currentEditStudentId);
+    const newStudent = students.find(s => s.id === newStudentId);
+    
+    if (oldStudent && newStudent) {
+      newStudent.name = name;
+      newStudent.totalPresent = oldStudent.totalPresent;
+      newStudent.totalAbsent = oldStudent.totalAbsent;
+      newStudent.totalExcused = oldStudent.totalExcused;
+      newStudent.consecutiveAbsent = oldStudent.consecutiveAbsent;
+      newStudent.lastProcessedDate = oldStudent.lastProcessedDate;
+      newStudent.lastAbsenceDate = oldStudent.lastAbsenceDate;
+      newStudent.wasAbsentLastSession = oldStudent.wasAbsentLastSession;
+      
+      oldStudent.name = '';
+      oldStudent.totalPresent = 0;
+      oldStudent.totalAbsent = 0;
+      oldStudent.totalExcused = 0;
+      oldStudent.consecutiveAbsent = 0;
+      oldStudent.lastProcessedDate = null;
+      oldStudent.lastAbsenceDate = null;
+      oldStudent.wasAbsentLastSession = false;
+      
+      const db = dbs[currentGrade];
+      const transaction = db.transaction(['studentInfo'], 'readwrite');
+      const store = transaction.objectStore('studentInfo');
+      store.delete(currentEditStudentId);
+      
+      await saveStudentInfo(newStudentId, {
+        phone,
+        guardianPhone,
+        schedule,
+        country
+      });
+      
+      saveStudents();
+    }
+  } else {
+    const student = students.find(s => s.id === currentEditStudentId);
+    if (student) {
+      student.name = name;
+      student.schedule = schedule;
+      saveStudents();
+    }
+    
+    await saveStudentInfo(currentEditStudentId, {
+      phone,
+      guardianPhone,
+      schedule,
+      country
+    });
+  }
+  
+  closeEditStudentModal();
+  await renderStudentInfo();
+  showGlassModal('success', 'تم تحديث معلومات الطالب بنجاح ✅', false);
+}
+
+async function confirmDeleteStudent(studentId) {
+  const student = students.find(s => s.id === studentId);
+  if (!student) return;
+  
+  showGlassModal('warning', `هل أنت متأكد من حذف الطالب "${student.name}"؟\n\nسيتم حذف جميع بياناته ومعلوماته.`, true, async () => {
+    student.name = '';
+    student.totalPresent = 0;
+    student.totalAbsent = 0;
+    student.totalExcused = 0;
+    student.consecutiveAbsent = 0;
+    student.lastProcessedDate = null;
+    student.lastAbsenceDate = null;
+    student.wasAbsentLastSession = false;
+    
+    const db = dbs[currentGrade];
+    const transaction = db.transaction(['studentInfo'], 'readwrite');
+    const store = transaction.objectStore('studentInfo');
+    store.delete(studentId);
+    
+    saveStudents();
+    await renderStudentInfo();
+    showGlassModal('success', 'تم حذف الطالب بنجاح', false);
+  });
+}
+
+async function renderLibrary() {
+  const allRecords = [];
+  
+  for (const grade of ['1st', '2nd', '3rd']) {
+    const db = dbs[grade];
+    const transaction = db.transaction(['attendance'], 'readonly');
+    const store = transaction.objectStore('attendance');
+    const request = store.getAll();
+    
+    await new Promise((resolve) => {
+      request.onsuccess = () => {
+        request.result.forEach(record => {
+          record.grade = grade;
+          allRecords.push(record);
+        });
+        resolve();
+      };
+    });
+  }
+  
+  const grouped = {};
+  allRecords.forEach(record => {
+    const [year, month] = record.date.split('-');
+    if (!grouped[year]) grouped[year] = {};
+    if (!grouped[year][month]) grouped[year][month] = {};
+    
+    const schedule = record.schedule || 'الكل';
+    if (!grouped[year][month][schedule]) grouped[year][month][schedule] = [];
+    grouped[year][month][schedule].push(record);
+  });
+  
+  const content = document.getElementById('libraryContent');
+  
+  if (Object.keys(grouped).length === 0) {
+    content.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 40px;">لا توجد سجلات محفوظة</p>';
+    return;
+  }
+  
+  const monthNames = {
+    '01': 'يناير', '02': 'فبراير', '03': 'مارس', '04': 'أبريل',
+    '05': 'مايو', '06': 'يونيو', '07': 'يوليو', '08': 'أغسطس',
+    '09': 'سبتمبر', '10': 'أكتوبر', '11': 'نوفمبر', '12': 'ديسمبر'
+  };
+  
+  const html = Object.keys(grouped).sort().reverse().map(year => `
+    <div class="year-section">
+      <div class="year-title">📅 ${year}</div>
+      ${Object.keys(grouped[year]).sort().reverse().map(month => {
+        const schedules = grouped[year][month];
+        return Object.keys(schedules).map(schedule => {
+          const records = schedules[schedule];
+          return `
+            <div class="month-section">
+              <div class="month-title">${monthNames[month]} ${year} - ${schedule}</div>
+              ${records.map(record => {
+                const attendanceCount = Object.keys(record.attendance || {}).length;
+                const excusedCount = Object.keys(record.excused || {}).length;
+                const gradeLabel = getGradeLabel(record.grade);
+                
+                return `
+                  <div class="record-item">
+                    <div>
+                      <div class="record-date">${record.date}</div>
+                      <div style="font-size: 14px; color: var(--text-muted);">
+                        ${gradeLabel} • ${attendanceCount} حاضر • ${excusedCount} مستئذن
+                      </div>
+                    </div>
+                    <div class="record-actions">
+                      <button class="btn btn-primary btn-small" onclick="viewRecord(${record.id}, '${record.grade}')">👁️ عرض</button>
+                      <button class="btn btn-secondary btn-small" onclick="editRecord(${record.id}, '${record.grade}')">✏️ تعديل</button>
+                      <button class="btn btn-danger btn-small" onclick="deleteRecord(${record.id}, '${record.grade}')">🗑️ حذف</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }).join('');
+      }).join('')}
+    </div>
+  `).join('');
+  
+  content.innerHTML = html;
+}
+
+async function viewRecord(id, grade) {
+  const db = dbs[grade];
+  const transaction = db.transaction(['attendance', 'students', 'studentInfo'], 'readonly');
+  const store = transaction.objectStore('attendance');
+  const studentStore = transaction.objectStore('students');
+  const request = store.get(id);
+  
+  await new Promise((resolve) => {
+    request.onsuccess = async () => {
+      const record = request.result;
+      if (!record) {
+        showGlassModal('error', 'السجل غير موجود', false);
+        resolve();
+        return;
+      }
+      
+      const gradeLabel = getGradeLabel(grade);
+      const dateObj = new Date(record.date + 'T00:00:00');
+      const dateStr = dateObj.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      
+      const allStudents = await new Promise(res => {
+        const req = studentStore.getAll();
+        req.onsuccess = () => res(req.result);
+      });
+      
+      const studentIds = record.allStudentIds || 
+        [...Object.keys(record.attendance || {}), ...Object.keys(record.excused || {}), ...Object.keys(record.absent || {})].map(id => parseInt(id));
+      
+      const recordStudents = allStudents.filter(s => 
+        s.name && studentIds.includes(s.id)
+      ).sort((a, b) => a.id - b.id);
+      
+      let tableHtml = `
+        <div style="text-align: center; max-height: 70vh; overflow-y: auto;">
+          <h3 style="color: var(--green); margin-bottom: 16px;">📋 عرض سجل الحضور</h3>
+          <div style="background: var(--bg-green); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+            <div style="font-weight: 600;">${dateStr}</div>
+            <div style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">
+              ${gradeLabel}${record.schedule ? ' • ' + record.schedule : ''}
+            </div>
+          </div>
+          <div style="overflow-x: auto; border-radius: 12px; border: 1px solid var(--border);">
+            <table style="width: 100%; border-collapse: collapse; background: white;">
+              <thead style="background: linear-gradient(135deg, var(--green) 0%, var(--light-green) 100%); color: white;">
+                <tr>
+                  <th style="padding: 12px; text-align: center;">#</th>
+                  <th style="padding: 12px; text-align: center;">الاسم</th>
+                  <th style="padding: 12px; text-align: center;">الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+      `;
+      
+      recordStudents.forEach(student => {
+        const isPresent = record.attendance[student.id];
+        const isExcused = record.excused[student.id];
+        const isAbsent = record.absent[student.id];
+        const status = isPresent ? '<span style="color: var(--green); font-weight: 600;">✔ حاضر</span>' : 
+                       isExcused ? '<span style="color: var(--yellow); font-weight: 600;">🕒 مستأذن</span>' :
+                       '<span style="color: var(--red); font-weight: 600;">✗ غائب</span>';
+        
+        tableHtml += `
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 10px; text-align: center;">${student.id}</td>
+            <td style="padding: 10px; text-align: center;">${student.name}</td>
+            <td style="padding: 10px; text-align: center;">${status}</td>
+          </tr>
+        `;
+      });
+      
+      tableHtml += `
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top: 16px; padding: 12px; background: var(--bg-green); border-radius: 8px;">
+            <span style="color: var(--green); font-weight: 600;">✔ ${Object.keys(record.attendance || {}).length} حاضر</span>
+            <span style="margin: 0 12px;">•</span>
+            <span style="color: var(--yellow); font-weight: 600;">🕒 ${Object.keys(record.excused || {}).length} مستأذن</span>
+            <span style="margin: 0 12px;">•</span>
+            <span style="color: var(--red); font-weight: 600;">✗ ${Object.keys(record.absent || {}).length} غائب</span>
+          </div>
+        </div>
+      `;
+      
+      showGlassModal('success', '', false, null, false);
+      document.getElementById('glassText').innerHTML = tableHtml;
+      document.getElementById('modalCloseBtn').style.display = 'flex';
+      
+      resolve();
+    };
+    request.onerror = () => {
+      showGlassModal('error', 'حدث خطأ أثناء قراءة السجل', false);
+      resolve();
+    };
+  });
+}
+
+async function editRecord(id, grade) {
+  const db = dbs[grade];
+  const transaction = db.transaction(['attendance', 'students'], 'readonly');
+  const store = transaction.objectStore('attendance');
+  const studentStore = transaction.objectStore('students');
+  const request = store.get(id);
+  
+  await new Promise((resolve) => {
+    request.onsuccess = async () => {
+      const record = request.result;
+      if (!record) {
+        showGlassModal('error', 'السجل غير موجود', false);
+        resolve();
+        return;
+      }
+      
+      const gradeLabel = getGradeLabel(grade);
+      const dateObj = new Date(record.date + 'T00:00:00');
+      const dateStr = dateObj.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      
+      const allStudents = await new Promise(res => {
+        const req = studentStore.getAll();
+        req.onsuccess = () => res(req.result);
+      });
+      
+      const studentIds = record.allStudentIds || 
+        [...Object.keys(record.attendance || {}), ...Object.keys(record.excused || {}), ...Object.keys(record.absent || {})].map(id => parseInt(id));
+      
+      const recordStudents = allStudents.filter(s => 
+        s.name && studentIds.includes(s.id)
+      ).sort((a, b) => a.id - b.id);
+      
+      let editAttendance = {...(record.attendance || {})};
+      let editExcused = {...(record.excused || {})};
+      let editAbsent = {...(record.absent || {})};
+      
+      const toggleRecordStatus = (studentId) => {
+        if (editAttendance[studentId]) {
+          delete editAttendance[studentId];
+          editExcused[studentId] = true;
+          delete editAbsent[studentId];
+        } else if (editExcused[studentId]) {
+          delete editExcused[studentId];
+          delete editAttendance[studentId];
+          editAbsent[studentId] = true;
+        } else {
+          editAttendance[studentId] = true;
+          delete editExcused[studentId];
+          delete editAbsent[studentId];
+        }
+        renderEditTable();
+      };
+      
+      const renderEditTable = () => {
+        let tableHtml = `
+          <div style="text-align: center; max-height: 70vh; overflow-y: auto;">
+            <h3 style="color: var(--green); margin-bottom: 16px;">✏️ تعديل سجل الحضور</h3>
+            <div style="background: var(--bg-green); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+              <div style="font-weight: 600;">${dateStr}</div>
+              <div style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">
+                ${gradeLabel}${record.schedule ? ' • ' + record.schedule : ''}
+              </div>
+            </div>
+            <div style="overflow-x: auto; border-radius: 12px; border: 1px solid var(--border);">
+              <table style="width: 100%; border-collapse: collapse; background: white;">
+                <thead style="background: linear-gradient(135deg, var(--green) 0%, var(--light-green) 100%); color: white;">
+                  <tr>
+                    <th style="padding: 12px; text-align: center;">#</th>
+                    <th style="padding: 12px; text-align: center;">الاسم</th>
+                    <th style="padding: 12px; text-align: center;">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody>
+        `;
+        
+        recordStudents.forEach(student => {
+          const isPresent = editAttendance[student.id];
+          const isExcused = editExcused[student.id];
+          const statusClass = isPresent ? 'present' : (isExcused ? 'excused' : 'absent');
+          const statusText = isPresent ? '✔ حاضر' : (isExcused ? '🕒 مستئذن' : '✗ غائب');
+          
+          tableHtml += `
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 10px; text-align: center;">${student.id}</td>
+              <td style="padding: 10px; text-align: center;">${student.name}</td>
+              <td style="padding: 10px; text-align: center;">
+                <button class="toggle-btn ${statusClass}" onclick="window.toggleRecordStatus(${student.id})" style="min-width: 100px;">
+                  ${statusText}
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+        
+        tableHtml += `
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top: 20px; display: flex; gap: 12px; justify-content: center;">
+              <button class="btn btn-primary" onclick="window.saveRecordEdits()">💾 حفظ التعديلات</button>
+              <button class="btn btn-secondary" onclick="closeGlassModal()">إلغاء</button>
+            </div>
+          </div>
+        `;
+        
+        document.getElementById('glassText').innerHTML = tableHtml;
+      };
+      
+      window.toggleRecordStatus = toggleRecordStatus;
+      window.saveRecordEdits = async () => {
+        const db = dbs[grade];
+        const transaction = db.transaction(['attendance'], 'readwrite');
+        const store = transaction.objectStore('attendance');
+        
+        const updatedRecord = {
+          ...record,
+          attendance: editAttendance,
+          excused: editExcused,
+          absent: editAbsent
+        };
+        
+        store.put(updatedRecord);
+        
+        await new Promise(res => {
+          transaction.oncomplete = () => res();
+        });
+        
+        closeGlassModal();
+        await renderLibrary();
+        showGlassModal('success', 'تم حفظ التعديلات بنجاح ✅', false);
+      };
+      
+      showGlassModal('success', '', false, null, false);
+      document.getElementById('modalCloseBtn').style.display = 'flex';
+      renderEditTable();
+      
+      resolve();
+    };
+    request.onerror = () => {
+      showGlassModal('error', 'حدث خطأ أثناء قراءة السجل', false);
+      resolve();
+    };
+  });
+}
+
+async function deleteRecord(id, grade) {
+  showGlassModal('warning', 'هل أنت متأكد من حذف هذا السجل؟', true, async () => {
+    const db = dbs[grade];
+    const transaction = db.transaction(['attendance'], 'readwrite');
+    const store = transaction.objectStore('attendance');
+    store.delete(id);
+    
+    await new Promise(resolve => {
+      transaction.oncomplete = () => resolve();
+    });
+    
+    await renderLibrary();
+    showGlassModal('success', 'تم حذف السجل بنجاح', false);
+  });
+}
+
+async function renderPayments() {
+  currentGrade = currentPaymentGrade;
+  await loadStudents();
+  await loadPayments();
+  
+  const currentMonth = document.getElementById('paymentMonth').value || new Date().toISOString().slice(0, 7);
+  
+  const tbody = document.getElementById('paymentsBody');
+  const namedStudents = students.filter(s => s.name && s.name.trim());
+  
+  tbody.innerHTML = namedStudents.map(student => {
+    const paymentKey = `${student.id}-${currentMonth}`;
+    const isPaid = payments[paymentKey] || false;
+    
+    const paymentClass = isPaid ? 'present' : 'absent';
+    const paymentText = isPaid ? '✔ دافع' : '✗ غير دافع';
+    
+    return `
+      <tr>
+        <td>${student.id}</td>
+        <td style="text-align: right;">${student.name}</td>
+        <td>
+          <button class="toggle-btn ${paymentClass}" 
+                  onclick="togglePaymentButton(${student.id})">
+            ${paymentText}
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function togglePaymentButton(studentId) {
+  const currentMonth = document.getElementById('paymentMonth').value || new Date().toISOString().slice(0, 7);
+  const paymentKey = `${studentId}-${currentMonth}`;
+  
+  payments[paymentKey] = !payments[paymentKey];
+  await savePayments();
+  await renderPayments();
+  
+  const student = students.find(s => s.id === studentId);
+  if (payments[paymentKey]) {
+    await removePaymentAlert(studentId);
+    showGlassModal('success', `تم تسجيل دفع ${student.name}`, false);
+  } else {
+    if (student && student.name) {
+      await checkAndAddPaymentAlert(student);
+    }
+    showGlassModal('success', `تم إلغاء دفع ${student.name}`, false);
+  }
+}
+
+async function switchPaymentGrade(grade) {
+  currentPaymentGrade = grade;
+  
+  document.querySelectorAll('#paymentsPage .grade-tab').forEach(tab => tab.classList.remove('active'));
+  document.getElementById(`paymentTab${grade}`).classList.add('active');
+  
+  await renderPayments();
+}
+
+async function togglePaymentInPage(studentId, isPaid) {
+  const currentMonth = document.getElementById('paymentMonth').value || new Date().toISOString().slice(0, 7);
+  const paymentKey = `${studentId}-${currentMonth}`;
+  
+  payments[paymentKey] = isPaid;
+  await savePayments();
+  
+  const label = document.querySelector(`label[for="payment_${studentId}"]`);
+  if (label) {
+    label.textContent = isPaid ? '✅ مدفوع' : '❌ غير مدفوع';
+  }
+  
+  const student = students.find(s => s.id === studentId);
+  if (isPaid) {
+    await removePaymentAlert(studentId);
+  } else if (student && student.name) {
+    await checkAndAddPaymentAlert(student);
+  }
+}
+
+async function savePaymentRecord() {
+  const currentMonth = document.getElementById('paymentMonth').value || new Date().toISOString().slice(0, 7);
+  const monthName = new Date(currentMonth + '-01').toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+  
+  showGlassModal('warning', `هل تريد حفظ سجل الدفع الشهري لشهر ${monthName} للصف ${getGradeLabel(currentPaymentGrade)}؟`, true, async () => {
+    const grade = currentPaymentGrade;
+    const tempGrade = currentGrade;
+    currentGrade = grade;
+    await loadStudents();
+    await loadPayments();
+    
+    const namedStudents = students.filter(s => s.name && s.name.trim());
+    const paymentData = {};
+    
+    for (const student of namedStudents) {
+      const paymentKey = `${student.id}-${currentMonth}`;
+      paymentData[paymentKey] = {
+        studentId: student.id,
+        studentName: student.name,
+        grade: grade,
+        paid: payments[paymentKey] || false
+      };
+    }
+    
+    const db = dbs[grade];
+    const transaction = db.transaction(['paymentRecords'], 'readwrite');
+    const store = transaction.objectStore('paymentRecords');
+    
+    const record = {
+      month: currentMonth,
+      monthName: monthName,
+      grade: grade,
+      data: paymentData,
+      timestamp: new Date().toISOString()
+    };
+    
+    store.add(record);
+    
+    await new Promise(resolve => {
+      transaction.oncomplete = () => resolve();
+    });
+    
+    currentGrade = tempGrade;
+    await loadStudents();
+    
+    showGlassModal('success', `تم حفظ سجل الدفع لشهر ${monthName} بنجاح 💾`, false);
+  });
+}
+
+async function renderPaymentsLibrary() {
+  const allRecords = [];
+  
+  for (const grade of ['1st', '2nd', '3rd']) {
+    const db = dbs[grade];
+    const transaction = db.transaction(['paymentRecords'], 'readonly');
+    const store = transaction.objectStore('paymentRecords');
+    const request = store.getAll();
+    
+    await new Promise((resolve) => {
+      request.onsuccess = () => {
+        request.result.forEach(record => {
+          allRecords.push(record);
+        });
+        resolve();
+      };
+    });
+  }
+  
+  const grouped = {};
+  allRecords.forEach(record => {
+    const [year, month] = record.month.split('-');
+    if (!grouped[year]) grouped[year] = {};
+    if (!grouped[year][month]) grouped[year][month] = [];
+    grouped[year][month].push(record);
+  });
+  
+  const content = document.getElementById('paymentsLibraryContent');
+  
+  if (Object.keys(grouped).length === 0) {
+    content.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 40px;">لا توجد سجلات دفع محفوظة</p>';
+    return;
+  }
+  
+  const html = Object.keys(grouped).sort().reverse().map(year => `
+    <div class="year-section">
+      <div class="year-title">📅 ${year}</div>
+      ${Object.keys(grouped[year]).sort().reverse().map(month => {
+        const records = grouped[year][month];
+        return records.map(record => {
+          const paidCount = Object.values(record.data).filter(p => p.paid).length;
+          const unpaidCount = Object.values(record.data).filter(p => !p.paid).length;
+          const gradeLabel = getGradeLabel(record.grade);
+          
+          return `
+            <div class="month-section">
+              <div class="month-title">${record.monthName} - ${gradeLabel}</div>
+              <div style="background: white; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                <div style="margin-bottom: 12px;">
+                  <span style="color: var(--green); font-weight: 600;">✔ ${paidCount} مدفوع</span>
+                  <span style="margin: 0 12px;">•</span>
+                  <span style="color: var(--red); font-weight: 600;">✗ ${unpaidCount} غير مدفوع</span>
+                </div>
+                <div class="record-actions">
+                  <button class="btn btn-primary btn-small" onclick="viewPaymentRecord(${record.id}, '${record.grade}')">👁️ عرض</button>
+                  <button class="btn btn-secondary btn-small" onclick="editPaymentRecord(${record.id}, '${record.grade}')">✏️ تعديل</button>
+                  <button class="btn btn-danger btn-small" onclick="deletePaymentRecord(${record.id}, '${record.grade}')">🗑️ حذف</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }).join('')}
+    </div>
+  `).join('');
+  
+  content.innerHTML = html;
+}
+
+async function viewPaymentRecord(id, grade) {
+  const db = dbs[grade];
+  const transaction = db.transaction(['paymentRecords'], 'readonly');
+  const store = transaction.objectStore('paymentRecords');
+  const request = store.get(id);
+  
+  await new Promise((resolve) => {
+    request.onsuccess = () => {
+      const record = request.result;
+      if (!record) {
+        showGlassModal('error', 'السجل غير موجود', false);
+        resolve();
+        return;
+      }
+      
+      const gradeLabel = getGradeLabel(grade);
+      const paymentList = Object.values(record.data);
+      
+      let tableHtml = `
+        <div style="text-align: center; max-height: 70vh; overflow-y: auto;">
+          <h3 style="color: var(--green); margin-bottom: 16px;">💰 عرض سجل الدفع الشهري</h3>
+          <div style="background: var(--bg-green); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+            <div style="font-weight: 600;">${record.monthName}</div>
+            <div style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">${gradeLabel}</div>
+          </div>
+          <div style="overflow-x: auto; border-radius: 12px; border: 1px solid var(--border);">
+            <table style="width: 100%; border-collapse: collapse; background: white;">
+              <thead style="background: linear-gradient(135deg, var(--green) 0%, var(--light-green) 100%); color: white;">
+                <tr>
+                  <th style="padding: 12px; text-align: center;">#</th>
+                  <th style="padding: 12px; text-align: center;">الاسم</th>
+                  <th style="padding: 12px; text-align: center;">الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+      `;
+      
+      paymentList.forEach(item => {
+        const status = item.paid ? 
+          '<span style="color: var(--green); font-weight: 600;">✔ دافع</span>' : 
+          '<span style="color: var(--red); font-weight: 600;">✗ غير دافع</span>';
+        
+        tableHtml += `
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 10px; text-align: center;">${item.studentId}</td>
+            <td style="padding: 10px; text-align: center;">${item.studentName}</td>
+            <td style="padding: 10px; text-align: center;">${status}</td>
+          </tr>
+        `;
+      });
+      
+      const paidCount = paymentList.filter(p => p.paid).length;
+      const unpaidCount = paymentList.filter(p => !p.paid).length;
+      
+      tableHtml += `
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top: 16px; padding: 12px; background: var(--bg-green); border-radius: 8px;">
+            <span style="color: var(--green); font-weight: 600;">✔ ${paidCount} دافع</span>
+            <span style="margin: 0 12px;">•</span>
+            <span style="color: var(--red); font-weight: 600;">✗ ${unpaidCount} غير دافع</span>
+          </div>
+        </div>
+      `;
+      
+      showGlassModal('success', '', false, null, false);
+      document.getElementById('glassText').innerHTML = tableHtml;
+      document.getElementById('modalCloseBtn').style.display = 'flex';
+      
+      resolve();
+    };
+    request.onerror = () => {
+      showGlassModal('error', 'حدث خطأ أثناء قراءة السجل', false);
+      resolve();
+    };
+  });
+}
+
+async function editPaymentRecord(id, grade) {
+  const db = dbs[grade];
+  const transaction = db.transaction(['paymentRecords'], 'readonly');
+  const store = transaction.objectStore('paymentRecords');
+  const request = store.get(id);
+  
+  await new Promise((resolve) => {
+    request.onsuccess = () => {
+      const record = request.result;
+      if (!record) {
+        showGlassModal('error', 'السجل غير موجود', false);
+        resolve();
+        return;
+      }
+      
+      const gradeLabel = getGradeLabel(grade);
+      let editPaymentData = JSON.parse(JSON.stringify(record.data));
+      
+      const togglePaymentStatus = (key) => {
+        if (editPaymentData[key]) {
+          editPaymentData[key].paid = !editPaymentData[key].paid;
+        }
+        renderEditPaymentTable();
+      };
+      
+      const renderEditPaymentTable = () => {
+        const paymentList = Object.values(editPaymentData);
+        
+        let tableHtml = `
+          <div style="text-align: center; max-height: 70vh; overflow-y: auto;">
+            <h3 style="color: var(--green); margin-bottom: 16px;">✏️ تعديل سجل الدفع الشهري</h3>
+            <div style="background: var(--bg-green); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+              <div style="font-weight: 600;">${record.monthName}</div>
+              <div style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">${gradeLabel}</div>
+            </div>
+            <div style="overflow-x: auto; border-radius: 12px; border: 1px solid var(--border);">
+              <table style="width: 100%; border-collapse: collapse; background: white;">
+                <thead style="background: linear-gradient(135deg, var(--green) 0%, var(--light-green) 100%); color: white;">
+                  <tr>
+                    <th style="padding: 12px; text-align: center;">#</th>
+                    <th style="padding: 12px; text-align: center;">الاسم</th>
+                    <th style="padding: 12px; text-align: center;">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody>
+        `;
+        
+        paymentList.forEach(item => {
+          const key = `${item.studentId}-${record.month}`;
+          const statusClass = item.paid ? 'present' : 'absent';
+          const statusText = item.paid ? '✔ دافع' : '✗ غير دافع';
+          
+          tableHtml += `
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 10px; text-align: center;">${item.studentId}</td>
+              <td style="padding: 10px; text-align: center;">${item.studentName}</td>
+              <td style="padding: 10px; text-align: center;">
+                <button class="toggle-btn ${statusClass}" onclick="window.togglePaymentStatus('${key}')" style="min-width: 100px;">
+                  ${statusText}
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+        
+        tableHtml += `
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top: 20px; display: flex; gap: 12px; justify-content: center;">
+              <button class="btn btn-primary" onclick="window.savePaymentEdits()">💾 حفظ التعديلات</button>
+              <button class="btn btn-secondary" onclick="closeGlassModal()">إلغاء</button>
+            </div>
+          </div>
+        `;
+        
+        document.getElementById('glassText').innerHTML = tableHtml;
+      };
+      
+      window.togglePaymentStatus = togglePaymentStatus;
+      window.savePaymentEdits = async () => {
+        const db = dbs[grade];
+        const transaction = db.transaction(['paymentRecords'], 'readwrite');
+        const store = transaction.objectStore('paymentRecords');
+        
+        const updatedRecord = {
+          ...record,
+          data: editPaymentData
+        };
+        
+        store.put(updatedRecord);
+        
+        await new Promise(res => {
+          transaction.oncomplete = () => res();
+        });
+        
+        closeGlassModal();
+        await renderPaymentsLibrary();
+        showGlassModal('success', 'تم حفظ التعديلات بنجاح ✅', false);
+      };
+      
+      showGlassModal('success', '', false, null, false);
+      document.getElementById('modalCloseBtn').style.display = 'flex';
+      renderEditPaymentTable();
+      
+      resolve();
+    };
+    request.onerror = () => {
+      showGlassModal('error', 'حدث خطأ أثناء قراءة السجل', false);
+      resolve();
+    };
+  });
+}
+
+async function deletePaymentRecord(id, grade) {
+  showGlassModal('warning', 'هل أنت متأكد من حذف هذا السجل؟', true, async () => {
+    const db = dbs[grade];
+    const transaction = db.transaction(['paymentRecords'], 'readwrite');
+    const store = transaction.objectStore('paymentRecords');
+    store.delete(id);
+    
+    await new Promise(resolve => {
+      transaction.oncomplete = () => resolve();
+    });
+    
+    await renderPaymentsLibrary();
+    showGlassModal('success', 'تم حذف السجل بنجاح', false);
+  });
+}
+
+async function renderLeaderboard() {
+  currentGrade = currentLeaderboardGrade;
+  await loadStudents();
+  
+  const namedStudents = students.filter(s => s.name && s.name.trim());
+  const sorted = namedStudents.sort((a, b) => {
+    const total_a = a.totalPresent + a.totalAbsent + a.totalExcused;
+    const total_b = b.totalPresent + b.totalAbsent + b.totalExcused;
+    const attendanceA = total_a > 0 ? a.totalPresent / total_a : 0;
+    const attendanceB = total_b > 0 ? b.totalPresent / total_b : 0;
+    return attendanceB - attendanceA;
+  });
+  
+  const studentsWithRanks = [];
+  let currentRank = 1;
+  for (let i = 0; i < sorted.length; i++) {
+    const student = sorted[i];
+    const total = student.totalPresent + student.totalAbsent + student.totalExcused;
+    const rate = total > 0 ? ((student.totalPresent / total) * 100).toFixed(1) : '0.0';
+    
+    if (i > 0) {
+      const prevStudent = sorted[i - 1];
+      const prevTotal = prevStudent.totalPresent + prevStudent.totalAbsent + prevStudent.totalExcused;
+      const prevRate = prevTotal > 0 ? ((prevStudent.totalPresent / prevTotal) * 100).toFixed(1) : '0.0';
+      
+      if (rate !== prevRate) {
+        currentRank = i + 1;
+      }
+    }
+    
+    studentsWithRanks.push({ ...student, rank: currentRank, rate: parseFloat(rate) });
+  }
+  
+  const top10 = studentsWithRanks.slice(0, 10);
+  const rest = studentsWithRanks.slice(10);
+  
+  const content = document.getElementById('leaderboardContent');
+  
+  let html = '<div style="display: flex; flex-direction: column; align-items: center; gap: 20px; margin-bottom: 30px;">';
+  
+  const medalColors = [
+    { color: 'gold', bg1: '#ffd700', bg2: '#ffed4e', icon: '🥇', rgb: '255, 215, 0' },
+    { color: 'silver', bg1: '#c0c0c0', bg2: '#d0d0d0', icon: '🥈', rgb: '192, 192, 192' },
+    { color: 'bronze', bg1: '#cd7f32', bg2: '#b8732b', icon: '🥉', rgb: '205, 127, 50' },
+    { color: '#4a90e2', bg1: '#4a90e2', bg2: '#5ca5f5', icon: '🏅', rgb: '74, 144, 226' },
+    { color: '#9b59b6', bg1: '#9b59b6', bg2: '#ae6fc9', icon: '🏅', rgb: '155, 89, 182' },
+    { color: '#e74c3c', bg1: '#e74c3c', bg2: '#f05e4f', icon: '🏅', rgb: '231, 76, 60' },
+    { color: '#1abc9c', bg1: '#1abc9c', bg2: '#2dccb0', icon: '🏅', rgb: '26, 188, 156' },
+    { color: '#f39c12', bg1: '#f39c12', bg2: '#f5ab35', icon: '🏅', rgb: '243, 156, 18' },
+    { color: '#34495e', bg1: '#34495e', bg2: '#475d75', icon: '🏅', rgb: '52, 73, 94' },
+    { color: '#16a085', bg1: '#16a085', bg2: '#1bb399', icon: '🏅', rgb: '22, 160, 133' }
+  ];
+  
+  top10.forEach((student, index) => {
+    const rate = student.rate.toFixed(1);
+    const medalIndex = Math.min(student.rank - 1, medalColors.length - 1);
+    const medal = medalColors[medalIndex];
+    const icon = medal.icon;
+    
+    const borderColor = medal.color.startsWith('#') ? medal.color : `var(--${medal.color})`;
+    
+    html += `
+      <div style="background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 16px; padding: 24px; 
+                  box-shadow: 0 8px 32px rgba(0,0,0,0.12); text-align: center; width: 100%; max-width: 400px; position: relative;
+                  border: 3px solid ${borderColor};">
+        <div style="position: absolute; top: 16px; left: 16px; background: ${borderColor}; 
+                    color: white; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 14px;">
+          #${student.rank}
+        </div>
+        <div style="width: 80px; height: 80px; margin: 0 auto 16px; border-radius: 50%; display: flex; align-items: center; 
+                    justify-content: center; font-size: 40px; font-weight: 700; color: white;
+                    background: linear-gradient(135deg, ${medal.bg1} 0%, ${medal.bg2} 100%);
+                    box-shadow: 0 4px 20px rgba(${medal.rgb}, 0.4);">
+          ${icon}
+        </div>
+        <h3 style="font-size: 20px; font-weight: 700; margin: 12px 0; color: var(--text-dark);">${student.name}</h3>
+        <p style="font-size: 16px; color: var(--text-muted); margin-bottom: 16px;">رقم ${student.id}</p>
+        <div style="background: var(--bg-green); padding: 12px; border-radius: 8px;">
+          <div style="font-size: 32px; font-weight: 700; color: var(--green);">${rate}%</div>
+          <div style="font-size: 14px; color: var(--text-muted);">نسبة الحضور</div>
+        </div>
+        <div style="display: flex; gap: 16px; justify-content: center; margin-top: 16px;">
+          <div>
+            <div style="color: var(--green); font-weight: 600;">${student.totalPresent}</div>
+            <div style="font-size: 12px; color: var(--text-muted);">حضور</div>
+          </div>
+          <div>
+            <div style="color: var(--red); font-weight: 600;">${student.totalAbsent}</div>
+            <div style="font-size: 12px; color: var(--text-muted);">غياب</div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  
+  html += '</div>';
+  
+  if (rest.length > 0) {
+    html += '<h3 style="color: var(--green); margin: 30px 0 16px; text-align: center;">باقي الطلاب</h3>';
+    html += '<div style="display: grid; gap: 12px;">';
+    
+    rest.forEach((student) => {
+      const rate = student.rate.toFixed(1);
+      
+      html += `
+        <div style="background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border-radius: 12px; padding: 20px; 
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="text-align: right; flex: 1;">
+              <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">#${student.rank} - ${student.name}</h4>
+              <p style="font-size: 14px; color: var(--text-muted);">رقم ${student.id}</p>
+            </div>
+            <div style="text-align: left;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--green);">${rate}%</div>
+              <div style="font-size: 12px; color: var(--text-muted);">نسبة الحضور</div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    
+    html += '</div>';
+  }
+  
+  content.innerHTML = html;
+}
+
+async function switchLeaderboardGrade(grade) {
+  currentLeaderboardGrade = grade;
+  
+  document.querySelectorAll('#leaderboardPage .grade-tab').forEach(tab => tab.classList.remove('active'));
+  document.getElementById(`leaderTab${grade}`).classList.add('active');
+  
+  await renderLeaderboard();
+}
+
+async function searchLeaderboard() {
+  alert('البحث في قائمة المتفوقين قريباً...');
+}
+
+async function saveLeaderboardRecord() {
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const monthName = new Date(currentMonth + '-01').toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+  
+  showGlassModal('warning', `هل تريد حفظ قائمة المتفوقين لشهر ${monthName} للصف ${getGradeLabel(currentLeaderboardGrade)}؟`, true, async () => {
+    const grade = currentLeaderboardGrade;
+    const tempGrade = currentGrade;
+    currentGrade = grade;
+    await loadStudents();
+    
+    const namedStudents = students.filter(s => s.name && s.name.trim());
+    const sorted = namedStudents.sort((a, b) => {
+      const total_a = a.totalPresent + a.totalAbsent + a.totalExcused;
+      const total_b = b.totalPresent + b.totalAbsent + b.totalExcused;
+      const attendanceA = total_a > 0 ? a.totalPresent / total_a : 0;
+      const attendanceB = total_b > 0 ? b.totalPresent / total_b : 0;
+      return attendanceB - attendanceA;
+    });
+    
+    const leaderboard = sorted.map((student, index) => {
+      const total = student.totalPresent + student.totalAbsent + student.totalExcused;
+      return {
+        rank: index + 1,
+        studentId: student.id,
+        studentName: student.name,
+        grade: grade,
+        totalPresent: student.totalPresent,
+        totalAbsent: student.totalAbsent,
+        totalExcused: student.totalExcused,
+        attendanceRate: total > 0 ? ((student.totalPresent / total) * 100).toFixed(1) : '0.0'
+      };
+    });
+    
+    const db = dbs[grade];
+    const transaction = db.transaction(['leaderboardRecords'], 'readwrite');
+    const store = transaction.objectStore('leaderboardRecords');
+    
+    const record = {
+      month: currentMonth,
+      monthName: monthName,
+      grade: grade,
+      data: leaderboard,
+      timestamp: new Date().toISOString()
+    };
+    
+    store.add(record);
+    
+    await new Promise(resolve => {
+      transaction.oncomplete = () => resolve();
+    });
+    
+    currentGrade = tempGrade;
+    await loadStudents();
+    
+    showGlassModal('success', `تم حفظ قائمة المتفوقين لشهر ${monthName} بنجاح 💾`, false);
+  });
+}
+
+async function renderLeaderboardLibrary() {
+  const allRecords = [];
+  
+  for (const grade of ['1st', '2nd', '3rd']) {
+    const db = dbs[grade];
+    const transaction = db.transaction(['leaderboardRecords'], 'readonly');
+    const store = transaction.objectStore('leaderboardRecords');
+    const request = store.getAll();
+    
+    await new Promise((resolve) => {
+      request.onsuccess = () => {
+        request.result.forEach(record => {
+          allRecords.push(record);
+        });
+        resolve();
+      };
+    });
+  }
+  
+  const grouped = {};
+  allRecords.forEach(record => {
+    const [year, month] = record.month.split('-');
+    if (!grouped[year]) grouped[year] = {};
+    if (!grouped[year][month]) grouped[year][month] = [];
+    grouped[year][month].push(record);
+  });
+  
+  const content = document.getElementById('leaderboardLibraryContent');
+  
+  if (Object.keys(grouped).length === 0) {
+    content.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 40px;">لا توجد سجلات متفوقين محفوظة</p>';
+    return;
+  }
+  
+  const html = Object.keys(grouped).sort().reverse().map(year => `
+    <div class="year-section">
+      <div class="year-title">📅 ${year}</div>
+      ${Object.keys(grouped[year]).sort().reverse().map(month => {
+        const records = grouped[year][month];
+        return records.map(record => {
+          const totalStudents = record.data.length;
+          const gradeLabel = getGradeLabel(record.grade);
+          
+          return `
+            <div class="month-section">
+              <div class="month-title">${record.monthName} - ${gradeLabel}</div>
+              <div style="background: white; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                <div style="margin-bottom: 12px;">
+                  <span style="color: var(--green); font-weight: 600;">🏆 ${totalStudents} طالب متفوق</span>
+                </div>
+                <div class="record-actions">
+                  <button class="btn btn-primary btn-small" onclick="viewLeaderboardRecord(${record.id}, '${record.grade}')">👁️ عرض</button>
+                  <button class="btn btn-danger btn-small" onclick="deleteLeaderboardRecord(${record.id}, '${record.grade}')">🗑️ حذف</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }).join('')}
+    </div>
+  `).join('');
+  
+  content.innerHTML = html;
+}
+
+async function viewLeaderboardRecord(id, grade) {
+  const db = dbs[grade];
+  const transaction = db.transaction(['leaderboardRecords'], 'readonly');
+  const store = transaction.objectStore('leaderboardRecords');
+  const request = store.get(id);
+  
+  await new Promise((resolve) => {
+    request.onsuccess = () => {
+      const record = request.result;
+      if (!record) {
+        showGlassModal('error', 'السجل غير موجود', false);
+        resolve();
+        return;
+      }
+      
+      const gradeLabel = getGradeLabel(grade);
+      const leaderboardList = record.data || [];
+      
+      const medalColors = [
+        { color: 'gold', bg1: '#ffd700', bg2: '#ffed4e', icon: '🥇', rgb: '255, 215, 0' },
+        { color: 'silver', bg1: '#c0c0c0', bg2: '#d0d0d0', icon: '🥈', rgb: '192, 192, 192' },
+        { color: 'bronze', bg1: '#cd7f32', bg2: '#b8732b', icon: '🥉', rgb: '205, 127, 50' }
+      ];
+      
+      let html = `
+        <div style="text-align: center; max-height: 70vh; overflow-y: auto; padding: 10px;">
+          <h3 style="color: var(--green); margin-bottom: 16px;">🏆 عرض قائمة المتفوقين</h3>
+          <div style="background: var(--bg-green); padding: 12px; border-radius: 8px; margin-bottom: 20px;">
+            <div style="font-weight: 600;">${record.monthName}</div>
+            <div style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">${gradeLabel}</div>
+          </div>
+      `;
+      
+      leaderboardList.forEach((student, index) => {
+        if (index < 3) {
+          const medal = medalColors[index];
+          html += `
+            <div style="background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 16px; padding: 20px; 
+                        box-shadow: 0 8px 32px rgba(0,0,0,0.12); text-align: center; margin-bottom: 16px; position: relative;
+                        border: 3px solid ${medal.color === 'gold' ? 'var(--gold)' : medal.color === 'silver' ? 'var(--silver)' : 'var(--bronze)'};">
+              <div style="position: absolute; top: 12px; left: 12px; background: linear-gradient(135deg, ${medal.bg1} 0%, ${medal.bg2} 100%); 
+                          color: white; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 14px;">
+                #${student.rank}
+              </div>
+              <div style="width: 60px; height: 60px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; 
+                          justify-content: center; font-size: 32px; font-weight: 700; color: white;
+                          background: linear-gradient(135deg, ${medal.bg1} 0%, ${medal.bg2} 100%);
+                          box-shadow: 0 4px 20px rgba(${medal.rgb}, 0.4);">
+                ${medal.icon}
+              </div>
+              <h4 style="font-size: 18px; font-weight: 700; margin: 8px 0; color: var(--text-dark);">${student.studentName}</h4>
+              <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px;">رقم ${student.studentId}</p>
+              <div style="background: var(--bg-green); padding: 10px; border-radius: 8px;">
+                <div style="font-size: 28px; font-weight: 700; color: var(--green);">${student.attendanceRate}%</div>
+                <div style="font-size: 12px; color: var(--text-muted);">نسبة الحضور</div>
+              </div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div style="background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border-radius: 12px; padding: 16px; 
+                        box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 12px; text-align: center;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="text-align: right; flex: 1;">
+                  <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 4px;">#${student.rank} - ${student.studentName}</h4>
+                  <p style="font-size: 12px; color: var(--text-muted);">رقم ${student.studentId}</p>
+                </div>
+                <div style="text-align: left;">
+                  <div style="font-size: 22px; font-weight: 700; color: var(--green);">${student.attendanceRate}%</div>
+                  <div style="font-size: 10px; color: var(--text-muted);">نسبة الحضور</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      });
+      
+      html += '</div>';
+      
+      showGlassModal('success', '', false, null, false);
+      document.getElementById('glassText').innerHTML = html;
+      document.getElementById('modalCloseBtn').style.display = 'flex';
+      
+      resolve();
+    };
+    request.onerror = () => {
+      showGlassModal('error', 'حدث خطأ أثناء قراءة السجل', false);
+      resolve();
+    };
+  });
+}
+
+async function deleteLeaderboardRecord(id, grade) {
+  showGlassModal('warning', 'هل أنت متأكد من حذف هذا السجل؟', true, async () => {
+    const db = dbs[grade];
+    const transaction = db.transaction(['leaderboardRecords'], 'readwrite');
+    const store = transaction.objectStore('leaderboardRecords');
+    store.delete(id);
+    
+    await new Promise(resolve => {
+      transaction.oncomplete = () => resolve();
+    });
+    
+    await renderLeaderboardLibrary();
+    showGlassModal('success', 'تم حذف السجل بنجاح', false);
+  });
+}
+
+async function refreshSystem() {
+  showGlassModal('success', 'جاري تحديث النظام...', false);
+  setTimeout(async () => {
+    try {
+      await loadStudents();
+      await loadPayments();
+      await loadAlerts();
+      updateBellBadge();
+      renderScheduleButtons();
+      renderStudentsTable();
+      
+      const currentPage = document.querySelector('.page.active');
+      if (currentPage) {
+        const pageId = currentPage.id;
+        if (pageId === 'libraryPage') await renderLibrary();
+        else if (pageId === 'paymentsPage') await renderPayments();
+        else if (pageId === 'paymentsLibraryPage') await renderPaymentsLibrary();
+        else if (pageId === 'leaderboardPage') await renderLeaderboard();
+        else if (pageId === 'leaderboardLibraryPage') await renderLeaderboardLibrary();
+        else if (pageId === 'alertsPage') await renderAlerts();
+        else if (pageId === 'paymentAlertsPage') await renderPaymentAlerts();
+        else if (pageId === 'studentInfoPage') await renderStudentInfo();
+      }
+      
+      showGlassModal('success', 'تم تحديث النظام بنجاح ✅', false);
+    } catch (error) {
+      console.error('Refresh error:', error);
+      showGlassModal('error', 'حدث خطأ أثناء تحديث النظام', false);
+    }
+  }, 500);
+}
+
+async function init() {
+  try {
+    await initAllDatabases();
+    await loadStudents();
+    await loadPayments();
+    await loadAlerts();
+    
+    document.getElementById('sessionDate').value = currentRecord.date;
+    updateDate();
+    updateBellBadge();
+    renderScheduleButtons();
+    renderStudentsTable();
+    
+    document.getElementById('sessionDate').addEventListener('change', (e) => {
+      currentRecord.date = e.target.value;
+      updateDate();
+    });
+    
+    document.getElementById('tableSearch').addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase();
+      if (!query) {
+        filteredStudents = currentSchedule 
+          ? students.filter(s => s.schedule === currentSchedule)
+          : students;
+      } else {
+        const baseStudents = currentSchedule 
+          ? students.filter(s => s.schedule === currentSchedule)
+          : students;
+        
+        filteredStudents = baseStudents.filter(student => {
+          const id = student.id.toString();
+          const name = student.name.toLowerCase();
+          const schedule = (student.schedule || '').toLowerCase();
+          
+          return id.includes(query) || name.includes(query) || schedule.includes(query);
+        });
+      }
+      renderStudentsTable();
+    });
+    
+    document.getElementById('paymentMonth').value = new Date().toISOString().slice(0, 7);
+    
+    if ('serviceWorker' in navigator) {
+      const SW_RESET_KEY = 'sw-reset-done';
+      const SW_VERSION = '2025-11-03-v3';
+      
+      if (localStorage.getItem(SW_RESET_KEY) !== SW_VERSION) {
+        navigator.serviceWorker.getRegistrations().then(registrations => {
+          Promise.all(registrations.map(reg => reg.unregister())).then(() => {
+            console.log('All old service workers unregistered');
+            caches.keys().then(keys => {
+              Promise.all(keys.map(key => caches.delete(key))).then(() => {
+                console.log('All caches cleared');
+                localStorage.setItem(SW_RESET_KEY, SW_VERSION);
+                window.location.reload();
+              });
+            });
+          });
+        });
+      } else {
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!refreshing) {
+            refreshing = true;
+            window.location.reload();
+          }
+        });
+        
+        navigator.serviceWorker.register('/service-worker.js')
+          .then(() => console.log('Service Worker registered'))
+          .catch(err => console.log('Service Worker registration failed:', err));
+      }
+    }
+    
+  } catch (error) {
+    console.error('Initialization error:', error);
+    showGlassModal('error', 'حدث خطأ أثناء تحميل التطبيق', false);
+  }
+}
+
+
+// ============================================
+// WALLET SYSTEM - المحفظة المالية
+// ============================================
+
+let walletAuth = {
+  mainUrl: 'siteadmin',
+  mainPassword: 'Ctrl#909',
+  tempPasswords: [],
+  currentAccessLevel: null
+};
+
+let walletData = {
+  grades: {
+    '1st': { price: 0, students: 0, paid: 0, unpaid: 0, balance: 0 },
+    '2nd': { price: 0, students: 0, paid: 0, unpaid: 0, balance: 0 },
+    '3rd': { price: 0, students: 0, paid: 0, unpaid: 0, balance: 0 }
+  },
+  totalBalance: 0
+};
+
+let walletRecords = [];
+
+async function showWalletLogin() {
+  document.getElementById('walletLoginModal').classList.add('active');
+  document.getElementById('walletUrlInput').value = '';
+  document.getElementById('walletPasswordInput').value = '';
+  document.getElementById('urlError').classList.remove('active');
+  document.getElementById('passwordError').classList.remove('active');
+}
+
+function closeWalletLogin() {
+  document.getElementById('walletLoginModal').classList.remove('active');
+}
+
+async function verifyWalletLogin() {
+  const urlInput = document.getElementById('walletUrlInput').value;
+  const passwordInput = document.getElementById('walletPasswordInput').value;
+  const urlError = document.getElementById('urlError');
+  const passwordError = document.getElementById('passwordError');
+
+  urlError.classList.remove('active');
+  passwordError.classList.remove('active');
+
+  let isValid = false;
+  let accessLevel = null;
+
+  if (urlInput === walletAuth.mainUrl && passwordInput === walletAuth.mainPassword) {
+    isValid = true;
+    accessLevel = 'full';
+  } else {
+    const tempPass = walletAuth.tempPasswords.find(p => 
+      p.url === urlInput && p.password === passwordInput
+    );
+    if (tempPass) {
+      isValid = true;
+      accessLevel = 'readonly';
+      walletAuth.tempPasswords = walletAuth.tempPasswords.filter(p => p !== tempPass);
+      await saveWalletSettings();
+    }
+  }
+
+  if (isValid) {
+    walletAuth.currentAccessLevel = accessLevel;
+    closeWalletLogin();
+    await showPage('wallet');
+    await loadWalletData();
+    await renderWalletPage();
+  } else {
+    if (urlInput !== walletAuth.mainUrl) {
+      urlError.classList.add('active');
+    }
+    if (passwordInput !== walletAuth.mainPassword) {
+      passwordError.classList.add('active');
+    }
+  }
+}
+
+async function loadWalletSettings() {
+  const settings = localStorage.getItem('walletSettings');
+  if (settings) {
+    const data = JSON.parse(settings);
+    walletAuth.mainUrl = data.mainUrl || walletAuth.mainUrl;
+    walletAuth.mainPassword = data.mainPassword || walletAuth.mainPassword;
+    walletAuth.tempPasswords = data.tempPasswords || [];
+  }
+}
+
+async function saveWalletSettings() {
+  localStorage.setItem('walletSettings', JSON.stringify({
+    mainUrl: walletAuth.mainUrl,
+    mainPassword: walletAuth.mainPassword,
+    tempPasswords: walletAuth.tempPasswords
+  }));
+}
+
+async function loadWalletData() {
+  for (const grade of ['1st', '2nd', '3rd']) {
+    const savedPrice = localStorage.getItem(`walletPrice_${grade}`);
+    if (savedPrice) {
+      walletData.grades[grade].price = parseFloat(savedPrice);
+    }
+
+    const tempGrade = currentGrade;
+    currentGrade = grade;
+    await loadStudents();
+    await loadPayments();
+
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    const namedStudents = students.filter(s => s.name && s.name.trim());
+    
+    walletData.grades[grade].students = namedStudents.length;
+    
+    let paidCount = 0;
+    let unpaidCount = 0;
+    
+    for (const student of namedStudents) {
+      const paymentKey = `${student.id}-${currentMonth}`;
+      if (payments[paymentKey]) {
+        paidCount++;
+      } else {
+        unpaidCount++;
+      }
+    }
+
+    walletData.grades[grade].paid = paidCount;
+    walletData.grades[grade].unpaid = unpaidCount;
+    walletData.grades[grade].balance = walletData.grades[grade].price * walletData.grades[grade].students;
+
+    currentGrade = tempGrade;
+  }
+
+  await loadStudents();
+  calculateTotalBalance();
+}
+
+function calculateTotalBalance() {
+  walletData.totalBalance = 0;
+  for (const grade in walletData.grades) {
+    walletData.totalBalance += walletData.grades[grade].balance;
+  }
+}
+
+async function renderWalletPage() {
+  const content = document.getElementById('walletContent');
+  const isReadOnly = walletAuth.currentAccessLevel === 'readonly';
+
+  let html = '';
+
+  for (const [gradeKey, gradeData] of Object.entries(walletData.grades)) {
+    const gradeLabel = getGradeLabel(gradeKey);
+    
+    html += `
+      <div class="wallet-glass-box">
+        <div class="wallet-grade-title">📘 ${gradeLabel}</div>
+        
+        <div class="wallet-price-row">
+          <label style="flex-shrink: 0; font-weight: 600; color: var(--green);">سعر الشهر:</label>
+          <input type="number" 
+                 id="walletPrice_${gradeKey}" 
+                 class="wallet-price-input"
+                 value="${gradeData.price}"
+                 ${isReadOnly ? 'disabled' : ''}
+                 placeholder="0">
+          <button class="btn btn-primary btn-small" 
+                  onclick="updateWalletPrice('${gradeKey}')"
+                  ${isReadOnly ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+            تحديث السعر
+          </button>
+        </div>
+
+        <div class="wallet-stats-grid">
+          <div class="wallet-stat-box" onclick="showWalletStudentList('${gradeKey}', 'all')">
+            <div class="wallet-stat-value">${gradeData.students}</div>
+            <div class="wallet-stat-label">عدد الطلاب</div>
+          </div>
+          
+          <div class="wallet-stat-box" onclick="showWalletStudentList('${gradeKey}', 'paid')">
+            <div class="wallet-stat-value" style="color: var(--green);">${gradeData.paid}</div>
+            <div class="wallet-stat-label">الدافعين</div>
+          </div>
+          
+          <div class="wallet-stat-box" onclick="showWalletStudentList('${gradeKey}', 'unpaid')">
+            <div class="wallet-stat-value" style="color: var(--red);">${gradeData.unpaid}</div>
+            <div class="wallet-stat-label">غير الدافعين</div>
+          </div>
+          
+          <div class="wallet-stat-box">
+            <div class="wallet-stat-value">${gradeData.balance.toLocaleString('ar-EG')}</div>
+            <div class="wallet-stat-label">الرصيد الشهري</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="wallet-glass-box total">
+      <div class="wallet-grade-title" style="text-align: center; font-size: 24px;">
+        💰 إجمالي الرصيد الشهري
+      </div>
+      <div style="text-align: center; font-size: 36px; font-weight: 700; color: var(--green); margin-top: 12px;">
+        ${walletData.totalBalance.toLocaleString('ar-EG')} جنيه
+      </div>
+    </div>
+  `;
+
+  content.innerHTML = html;
+}
+
+async function updateWalletPrice(grade) {
+  const priceInput = document.getElementById(`walletPrice_${grade}`);
+  const newPrice = parseFloat(priceInput.value) || 0;
+  
+  walletData.grades[grade].price = newPrice;
+  walletData.grades[grade].balance = newPrice * walletData.grades[grade].students;
+  
+  localStorage.setItem(`walletPrice_${grade}`, newPrice.toString());
+  
+  calculateTotalBalance();
+  await renderWalletPage();
+  
+  showGlassModal('success', `تم تحديث سعر ${getGradeLabel(grade)} إلى ${newPrice} جنيه`, false);
+}
+
+async function showWalletStudentList(grade, type) {
+  const tempGrade = currentGrade;
+  currentGrade = grade;
+  await loadStudents();
+  await loadPayments();
+
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const namedStudents = students.filter(s => s.name && s.name.trim());
+  
+  let filteredList = [];
+  let title = '';
+
+  if (type === 'all') {
+    filteredList = namedStudents;
+    title = `جميع الطلاب - ${getGradeLabel(grade)}`;
+  } else if (type === 'paid') {
+    filteredList = namedStudents.filter(s => {
+      const paymentKey = `${s.id}-${currentMonth}`;
+      return payments[paymentKey];
+    });
+    title = `الطلاب الدافعين - ${getGradeLabel(grade)}`;
+  } else if (type === 'unpaid') {
+    filteredList = namedStudents.filter(s => {
+      const paymentKey = `${s.id}-${currentMonth}`;
+      return !payments[paymentKey];
+    });
+    title = `الطلاب غير الدافعين - ${getGradeLabel(grade)}`;
+  }
+
+  let html = `
+    <div style="text-align: center; max-height: 70vh; overflow-y: auto;">
+      <h3 style="color: var(--green); margin-bottom: 16px;">${title}</h3>
+      <div style="background: var(--bg-green); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+        <div style="font-weight: 600;">عدد الطلاب: ${filteredList.length}</div>
+      </div>
+  `;
+
+  if (filteredList.length === 0) {
+    html += '<p style="text-align: center; color: var(--text-muted); padding: 40px;">لا يوجد طلاب في هذه القائمة</p>';
+  } else {
+    filteredList.forEach(student => {
+      const info = {schedule: '', phone: '', guardianPhone: ''};
+      html += `
+        <div style="background: var(--bg-green); padding: 12px 16px; border-radius: 8px; margin-bottom: 8px; text-align: right;">
+          <div style="font-weight: 600; font-size: 16px; margin-bottom: 4px;">${student.name}</div>
+          <div style="color: var(--text-muted); font-size: 14px;">رقم الطالب: ${student.id}</div>
+          <div style="color: var(--text-muted); font-size: 14px;">الميعاد: ${info.schedule || 'غير محدد'}</div>
+        </div>
+      `;
+    });
+  }
+
+  html += '</div>';
+
+  showGlassModal('success', '', false, null, false);
+  document.getElementById('glassText').innerHTML = html;
+  document.getElementById('modalCloseBtn').style.display = 'flex';
+
+  currentGrade = tempGrade;
+  await loadStudents();
+}
+
+function toggleWalletSidebar() {
+  const sidebar = document.getElementById('walletSidebar');
+  const overlay = document.getElementById('walletSidebarOverlay');
+  sidebar.classList.toggle('active');
+  overlay.classList.toggle('active');
+}
+
+async function showChangeMainPassword() {
+  if (walletAuth.currentAccessLevel !== 'full') {
+    showGlassModal('error', 'ليس لديك صلاحية تغيير الباسورد', false);
+    return;
+  }
+
+  const html = `
+    <div style="text-align: center;">
+      <h3 style="color: var(--green); margin-bottom: 20px;">🔑 تغيير الباسورد الرئيسي</h3>
+      
+      <div class="wallet-input-group">
+        <label>URL الجديد:</label>
+        <input type="text" id="newMainUrl" class="wallet-input" value="${walletAuth.mainUrl}">
+      </div>
+
+      <div class="wallet-input-group">
+        <label>Password الجديد:</label>
+        <input type="password" id="newMainPassword" class="wallet-input" value="${walletAuth.mainPassword}">
+      </div>
+
+      <div style="display: flex; gap: 12px; margin-top: 20px;">
+        <button class="btn btn-primary" onclick="saveNewMainPassword()" style="flex: 1;">💾 حفظ</button>
+        <button class="btn btn-secondary" onclick="closeGlassModal()" style="flex: 1;">❌ إلغاء</button>
+      </div>
+    </div>
+  `;
+
+  showGlassModal('success', '', false, null, false);
+  document.getElementById('glassText').innerHTML = html;
+  document.getElementById('modalCloseBtn').style.display = 'flex';
+}
+
+async function saveNewMainPassword() {
+  const newUrl = document.getElementById('newMainUrl').value;
+  const newPassword = document.getElementById('newMainPassword').value;
+
+  if (!newUrl || !newPassword) {
+    showGlassModal('error', 'الرجاء ملء جميع الحقول', false);
+    return;
+  }
+
+  walletAuth.mainUrl = newUrl;
+  walletAuth.mainPassword = newPassword;
+  await saveWalletSettings();
+
+  closeGlassModal();
+  showGlassModal('success', 'تم تغيير الباسورد الرئيسي بنجاح', false);
+}
+
+async function showTempPasswords() {
+  let html = `
+    <div style="text-align: center; max-height: 70vh; overflow-y: auto;">
+      <h3 style="color: var(--green); margin-bottom: 16px;">⏱️ الباسوردات الموقتة</h3>
+      
+      <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+        <button class="btn btn-primary" onclick="showAddTempPassword()" style="flex: 1;">
+          ➕ إضافة باسورد موقت
+        </button>
+        ${walletAuth.currentAccessLevel === 'full' ? `
+        <button class="btn btn-danger" onclick="deleteAllTempPasswords()">
+          🗑️ حذف الكل
+        </button>
+        ` : ''}
+      </div>
+  `;
+
+  if (walletAuth.tempPasswords.length === 0) {
+    html += '<p style="text-align: center; color: var(--text-muted); padding: 40px;">لا توجد باسوردات موقتة</p>';
+  } else {
+    html += `
+      <table class="wallet-temp-pass-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>URL</th>
+            <th>Password</th>
+            ${walletAuth.currentAccessLevel === 'full' ? '<th>حذف</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    walletAuth.tempPasswords.forEach((pass, index) => {
+      html += `
+        <tr class="wallet-temp-pass-row">
+          <td>${index + 1}</td>
+          <td>${pass.url}</td>
+          <td>••••••</td>
+          ${walletAuth.currentAccessLevel === 'full' ? `
+          <td>
+            <button class="btn btn-danger btn-small" onclick="deleteTempPassword(${index})">
+              🗑️
+            </button>
+          </td>
+          ` : '<td>-</td>'}
+        </tr>
+      `;
+    });
+
+    html += `
+        </tbody>
+      </table>
+    `;
+  }
+
+  html += '</div>';
+
+  showGlassModal('success', '', false, null, false);
+  document.getElementById('glassText').innerHTML = html;
+  document.getElementById('modalCloseBtn').style.display = 'flex';
+}
+
+async function showAddTempPassword() {
+  if (walletAuth.currentAccessLevel !== 'full') {
+    showGlassModal('error', 'ليس لديك صلاحية إضافة باسورد موقت', false);
+    return;
+  }
+
+  if (walletAuth.tempPasswords.length >= 300) {
+    showGlassModal('error', 'وصلت للحد الأقصى (300 باسورد)', false);
+    return;
+  }
+
+  const html = `
+    <div style="text-align: center;">
+      <h3 style="color: var(--green); margin-bottom: 20px;">➕ إضافة باسورد موقت</h3>
+      
+      <div class="wallet-input-group">
+        <label>URL:</label>
+        <input type="text" id="tempUrl" class="wallet-input" placeholder="أدخل URL">
+      </div>
+
+      <div class="wallet-input-group">
+        <label>Password:</label>
+        <input type="password" id="tempPassword" class="wallet-input" placeholder="أدخل Password">
+      </div>
+
+      <div style="background: #fff3e0; padding: 12px; border-radius: 8px; margin: 16px 0; font-size: 14px;">
+        ⚠️ ملاحظة: هذا الباسورد يُستخدم مرة واحدة فقط ويتم حذفه تلقائياً بعد الاستخدام
+      </div>
+
+      <div style="display: flex; gap: 12px; margin-top: 20px;">
+        <button class="btn btn-primary" onclick="addTempPassword()" style="flex: 1;">➕ إضافة</button>
+        <button class="btn btn-secondary" onclick="showTempPasswords()" style="flex: 1;">❌ إلغاء</button>
+      </div>
+    </div>
+  `;
+
+  showGlassModal('success', '', false, null, false);
+  document.getElementById('glassText').innerHTML = html;
+  document.getElementById('modalCloseBtn').style.display = 'flex';
+}
+
+async function addTempPassword() {
+  const url = document.getElementById('tempUrl').value;
+  const password = document.getElementById('tempPassword').value;
+
+  if (!url || !password) {
+    showGlassModal('error', 'الرجاء ملء جميع الحقول', false);
+    return;
+  }
+
+  walletAuth.tempPasswords.push({ url, password });
+  await saveWalletSettings();
+
+  showGlassModal('success', 'تم إضافة الباسورد الموقت بنجاح', false);
+  setTimeout(() => showTempPasswords(), 1500);
+}
+
+async function deleteTempPassword(index) {
+  showGlassModal('warning', 'هل تريد حذف هذا الباسورد الموقت؟', true, async () => {
+    walletAuth.tempPasswords.splice(index, 1);
+    await saveWalletSettings();
+    showGlassModal('success', 'تم حذف الباسورد بنجاح', false);
+    setTimeout(() => showTempPasswords(), 1500);
+  });
+}
+
+async function deleteAllTempPasswords() {
+  showGlassModal('warning', 'هل تريد حذف جميع الباسوردات الموقتة؟', true, async () => {
+    walletAuth.tempPasswords = [];
+    await saveWalletSettings();
+    showGlassModal('success', 'تم حذف جميع الباسوردات بنجاح', false);
+    setTimeout(() => showTempPasswords(), 1500);
+  });
+}
+
+async function saveWalletRecord() {
+  if (walletAuth.currentAccessLevel !== 'full') {
+    showGlassModal('error', 'ليس لديك صلاحية حفظ السجل', false);
+    return;
+  }
+
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const monthName = new Date(currentMonth + '-01').toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+
+  showGlassModal('warning', `هل تريد حفظ سجل المحفظة لشهر ${monthName}؟`, true, async () => {
+    const record = {
+      month: currentMonth,
+      monthName: monthName,
+      data: JSON.parse(JSON.stringify(walletData)),
+      timestamp: new Date().toISOString()
+    };
+
+    walletRecords.push(record);
+    localStorage.setItem('walletRecords', JSON.stringify(walletRecords));
+
+    showGlassModal('success', `تم حفظ سجل المحفظة لشهر ${monthName} بنجاح 💾`, false);
+  });
+}
+
+async function loadWalletRecords() {
+  const records = localStorage.getItem('walletRecords');
+  if (records) {
+    walletRecords = JSON.parse(records);
+  }
+}
+
+async function renderWalletLibrary() {
+  await loadWalletRecords();
+
+  const content = document.getElementById('walletLibraryContent');
+
+  if (walletRecords.length === 0) {
+    content.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 40px;">لا توجد سجلات محفوظة</p>';
+    return;
+  }
+
+  const grouped = {};
+  walletRecords.forEach(record => {
+    const [year, month] = record.month.split('-');
+    if (!grouped[year]) grouped[year] = {};
+    if (!grouped[year][month]) grouped[year][month] = [];
+    grouped[year][month].push(record);
+  });
+
+  let html = Object.keys(grouped).sort().reverse().map(year => `
+    <div class="year-section">
+      <div class="year-title">📅 ${year}</div>
+      ${Object.keys(grouped[year]).sort().reverse().map(month => {
+        const records = grouped[year][month];
+        return records.map((record, index) => `
+          <div class="wallet-record-item">
+            <div class="wallet-record-title">${record.monthName}</div>
+            <div class="wallet-record-stats">
+              💰 الرصيد الإجمالي: ${record.data.totalBalance.toLocaleString('ar-EG')} جنيه
+            </div>
+            <div class="wallet-record-actions">
+              <button class="btn btn-primary btn-small" onclick="viewWalletRecord(${walletRecords.indexOf(record)})">👁️ عرض</button>
+              ${walletAuth.currentAccessLevel === 'full' ? `
+              <button class="btn btn-danger btn-small" onclick="deleteWalletRecord(${walletRecords.indexOf(record)})">🗑️ حذف</button>
+              ` : ''}
+            </div>
+          </div>
+        `).join('');
+      }).join('')}
+    </div>
+  `).join('');
+
+  content.innerHTML = html;
+}
+
+async function viewWalletRecord(index) {
+  const record = walletRecords[index];
+  if (!record) {
+    showGlassModal('error', 'السجل غير موجود', false);
+    return;
+  }
+
+  let html = `
+    <div style="text-align: center; max-height: 70vh; overflow-y: auto;">
+      <h3 style="color: var(--green); margin-bottom: 16px;">💰 عرض سجل المحفظة</h3>
+      <div style="background: var(--bg-green); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+        <div style="font-weight: 600;">${record.monthName}</div>
+      </div>
+  `;
+
+  for (const [gradeKey, gradeData] of Object.entries(record.data.grades)) {
+    const gradeLabel = getGradeLabel(gradeKey);
+    html += `
+      <div class="wallet-glass-box" style="text-align: right; margin-bottom: 16px;">
+        <div class="wallet-grade-title">📘 ${gradeLabel}</div>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px;">
+          <div style="background: white; padding: 10px; border-radius: 8px;">
+            <div style="font-size: 12px; color: var(--text-muted);">سعر الشهر</div>
+            <div style="font-size: 20px; font-weight: 600; color: var(--green);">${gradeData.price}</div>
+          </div>
+          <div style="background: white; padding: 10px; border-radius: 8px;">
+            <div style="font-size: 12px; color: var(--text-muted);">عدد الطلاب</div>
+            <div style="font-size: 20px; font-weight: 600;">${gradeData.students}</div>
+          </div>
+          <div style="background: white; padding: 10px; border-radius: 8px;">
+            <div style="font-size: 12px; color: var(--text-muted);">الدافعين</div>
+            <div style="font-size: 20px; font-weight: 600; color: var(--green);">${gradeData.paid}</div>
+          </div>
+          <div style="background: white; padding: 10px; border-radius: 8px;">
+            <div style="font-size: 12px; color: var(--text-muted);">غير الدافعين</div>
+            <div style="font-size: 20px; font-weight: 600; color: var(--red);">${gradeData.unpaid}</div>
+          </div>
+          <div style="background: white; padding: 10px; border-radius: 8px; grid-column: 1 / -1;">
+            <div style="font-size: 12px; color: var(--text-muted);">الرصيد الشهري</div>
+            <div style="font-size: 22px; font-weight: 700; color: var(--green);">${gradeData.balance.toLocaleString('ar-EG')} جنيه</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="wallet-glass-box total">
+      <div style="text-align: center;">
+        <div style="font-size: 16px; color: var(--text-muted); margin-bottom: 8px;">إجمالي الرصيد الشهري</div>
+        <div style="font-size: 32px; font-weight: 700; color: var(--green);">${record.data.totalBalance.toLocaleString('ar-EG')} جنيه</div>
+      </div>
+    </div>
+  </div>
+  `;
+
+  showGlassModal('success', '', false, null, false);
+  document.getElementById('glassText').innerHTML = html;
+  document.getElementById('modalCloseBtn').style.display = 'flex';
+}
+
+async function deleteWalletRecord(index) {
+  if (walletAuth.currentAccessLevel !== 'full') {
+    showGlassModal('error', 'ليس لديك صلاحية حذف السجل', false);
+    return;
+  }
+
+  showGlassModal('warning', 'هل تريد حذف هذا السجل؟', true, async () => {
+    walletRecords.splice(index, 1);
+    localStorage.setItem('walletRecords', JSON.stringify(walletRecords));
+    await renderWalletLibrary();
+    showGlassModal('success', 'تم حذف السجل بنجاح', false);
+  });
+}
+
+// Initialize wallet settings on page load
+loadWalletSettings();
+loadWalletRecords();
+
+
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
+ 
